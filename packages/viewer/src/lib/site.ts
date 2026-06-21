@@ -8,6 +8,7 @@ export async function resolveLatestSiteVersion(
     .from('site_versions')
     .select('version')
     .eq('site_id', siteId)
+    .eq('status', 'uploaded')
     .order('version', { ascending: false })
     .limit(1)
     .maybeSingle()
