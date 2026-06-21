@@ -1,0 +1,6 @@
+# build outputs
+dist/
+
+# sandbox
+sandbox/**/*
+!sandbox/.keep

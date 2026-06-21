@@ -1,0 +1,80 @@
+export const jaLocaleMessages = {
+  common: {
+    send: '送信',
+    cancel: 'キャンセル',
+  },
+  summary: {
+    pinsNearby: '近くに{{count}}件のピン',
+    kind: {
+      note: 'ノート',
+      comment: 'コメント',
+    },
+    empty: '(空)',
+  },
+  comment: {
+    warning: {
+      pastVersion: '⚠ 過去のバージョンへのコメントです。',
+      misaligned: '⚠ 位置がずれている可能性があります。',
+    },
+    actions: {
+      comment: 'コメントの操作',
+      reply: '返信の操作',
+      edit: '編集',
+      relocate: '付け替え',
+      delete: '削除',
+      resolve: '解決',
+      unresolve: '再オープン',
+    },
+    replyPlaceholder: '返信',
+    confirm: {
+      deleteReply: 'この返信を削除してもよろしいですか？',
+      deleteCommentWithReplies: 'このコメントと返信を削除してもよろしいですか？',
+    },
+  },
+  inspector: {
+    commentPlaceholder: 'コメント',
+  },
+  note: {
+    meta: {
+      developer: '開発者メモ',
+      validationRules: 'バリデーションルール',
+    },
+    summary: {
+      validationWithField: 'バリデーション: {{field}}',
+      validation: 'バリデーション',
+      data: 'データメモ',
+      developer: '開発者メモ',
+    },
+    constraint: {
+      required: '必須',
+      type: '型',
+      pattern: 'パターン',
+      minLength: '最小文字数',
+      maxLength: '最大文字数',
+      minValue: '最小値',
+      maxValue: '最大値',
+      step: '刻み値',
+    },
+    inputType: {
+      number: '数値',
+      text: 'テキスト',
+      email: 'メールアドレス',
+      password: 'パスワード',
+      search: '検索',
+      tel: '電話番号',
+      url: 'URL',
+      date: '日付',
+      datetimeLocal: '日時',
+      time: '時間',
+      month: '月',
+      week: '週',
+      color: '色',
+      file: 'ファイル',
+      checkbox: 'チェックボックス',
+      radio: 'ラジオボタン',
+      range: '範囲',
+      hidden: '非表示',
+      unknown: '不明',
+    },
+  },
+} as const

@@ -1,0 +1,80 @@
+export const enLocaleMessages = {
+  common: {
+    send: 'Send',
+    cancel: 'Cancel',
+  },
+  summary: {
+    pinsNearby: '{{count}} pins nearby',
+    kind: {
+      note: 'note',
+      comment: 'comment',
+    },
+    empty: '(empty)',
+  },
+  comment: {
+    warning: {
+      pastVersion: '⚠ Comment on a past version.',
+      misaligned: '⚠ The position may be misaligned.',
+    },
+    actions: {
+      comment: 'Comment actions',
+      reply: 'Reply actions',
+      edit: 'Edit',
+      relocate: 'Relocate',
+      delete: 'Delete',
+      resolve: 'Resolve',
+      unresolve: 'Reopen',
+    },
+    replyPlaceholder: 'Reply',
+    confirm: {
+      deleteReply: 'Are you sure you want to delete the reply?',
+      deleteCommentWithReplies: 'Are you sure you want to delete the comment and replies?',
+    },
+  },
+  inspector: {
+    commentPlaceholder: 'Comment',
+  },
+  note: {
+    meta: {
+      developer: 'Note from developer',
+      validationRules: 'Validation rules',
+    },
+    summary: {
+      validationWithField: 'Validation: {{field}}',
+      validation: 'Validation',
+      data: 'Data note',
+      developer: 'Developer note',
+    },
+    constraint: {
+      required: 'Required',
+      type: 'Type',
+      pattern: 'Pattern',
+      minLength: 'Minimum length',
+      maxLength: 'Maximum length',
+      minValue: 'Minimum value',
+      maxValue: 'Maximum value',
+      step: 'Minimum unit',
+    },
+    inputType: {
+      number: 'number',
+      text: 'text',
+      email: 'email',
+      password: 'password',
+      search: 'search',
+      tel: 'tel',
+      url: 'url',
+      date: 'date',
+      datetimeLocal: 'datetime-local',
+      time: 'time',
+      month: 'month',
+      week: 'week',
+      color: 'color',
+      file: 'file',
+      checkbox: 'checkbox',
+      radio: 'radio',
+      range: 'range',
+      hidden: 'hidden',
+      unknown: 'unknown',
+    },
+  },
+} as const

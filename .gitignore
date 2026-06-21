@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# pnpm
+.pnpm-store/
+
+# cursor
+.cursor
+
+# env files
+**/.env
+**/.env.local
+
+# development resources
+refs/**

@@ -1,0 +1,455 @@
+@use 'ui/button'
+@use 'ui/textarea'
+
+mk-note
+  display: block !important
+  position: absolute
+  inset: auto
+  background-color: yellow !important
+
+[data-mockkit-inspector-hover='true']
+  outline: 2px solid #3b82f6 !important
+  outline-offset: 1px
+  background-color: rgba(59, 130, 246, 0.12) !important
+  cursor: crosshair !important
+
+.mk-inspector-popup
+  position: absolute
+  z-index: 10000
+  width: 280px
+  padding: 16px
+  border-radius: 8px
+  background-color: oklch(0.275 0.011 216.9 / .9)
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.25)
+  backdrop-filter: blur(3px)
+  box-sizing: border-box
+  font-family: sans-serif
+
+  &__selector
+    margin: 0 0 8px
+    color: oklch(0.723 0.014 214.4)
+    font-size: 11px
+    line-height: 1.6
+    word-break: break-all
+
+.mk-comment-pin
+  position: absolute
+  z-index: 9999
+  width: 30px
+  height: 30px
+  border: 4px solid oklch(0.275 0.011 216.9 / .7)
+  border-radius: 9999px
+  background-color: var(--mk-comment-pin-color, oklch(0.546 0.245 262.881))
+  color: #fff
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.35)
+  box-sizing: border-box
+  font-family: sans-serif
+  font-size: 12px
+  line-height: 1
+  font-weight: 700
+  cursor: pointer
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  overflow: hidden
+  &[data-mockkit-selector-fallback='true']
+    border-color: oklch(0.839 0.164 84.429)
+
+  &[data-mockkit-comment-past-version='true']
+    border-color: oklch(0.839 0.164 84.429)
+
+  &[data-mockkit-comment-resolved='true']
+    opacity: .45
+
+  &__label
+    display: inline-flex
+    width: 16px
+    height: 16px
+    align-items: center
+    justify-content: center
+
+  &__avatar
+    display: block
+    width: 100%
+    height: 100%
+    object-fit: cover
+    border-radius: 9999px
+    flex-shrink: 0
+
+.mk-comment-pin-popup
+  position: absolute
+  z-index: 10000
+  width: 280px
+  max-height: min(70vh, 400px)
+  padding: 16px
+  border-radius: 8px
+  background-color: oklch(0.275 0.011 216.9 / .9)
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.25)
+  backdrop-filter: blur(3px)
+  box-sizing: border-box
+  font-family: sans-serif
+  display: flex
+  flex-direction: column
+
+  &__actionBar
+    display: flex
+    align-items: center
+    justify-content: flex-end
+    gap: 4px
+
+  &__resolve, &__actions-trigger
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 24px
+    height: 24px
+    border: 0
+    border-radius: 6px
+    background: transparent
+    color: oklch(0.784 0.013 216.3)
+    cursor: pointer
+    padding: 0
+
+    &:hover
+      background-color: oklch(0.35 0.012 216.5)
+
+    &[aria-pressed='true']
+      color: oklch(0.78 0.18 148)
+
+    &:disabled
+      opacity: .45
+      cursor: not-allowed
+
+  &__scrollable
+    min-height: 0
+    overflow-y: auto
+
+  &__composer
+    margin-top: 8px
+    flex-shrink: 0
+
+  &__warning
+    color: oklch(0.839 0.164 84.429)
+    font-size: 11px
+    line-height: 1.6
+
+  &__body
+    margin: 0
+    color: rgb(255, 255, 255)
+    font-size: 12px
+    line-height: 1.6
+    word-break: break-word
+
+  &__meta
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 8px
+    color: oklch(0.784 0.013 216.3)
+    font-size: 11px
+    line-height: 1.6
+
+  &__meta-text
+    min-width: 0
+    overflow-wrap: anywhere
+
+  &__reply-meta
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 8px
+    color: oklch(0.784 0.013 216.3)
+    font-size: 11px
+    line-height: 1.6
+
+  &__reply-meta-text
+    min-width: 0
+    overflow-wrap: anywhere
+
+  &__actions
+    flex-shrink: 0
+
+  &__actions-icon
+    display: block
+    fill: currentColor
+
+  &__actions-menu
+    position: absolute
+    top: 0
+    right: 0
+    z-index: 2
+    min-width: 96px
+    display: flex
+    flex-direction: column
+    padding: 4px
+    border-radius: 8px
+    background-color: oklch(0.34 0.012 216.7)
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35)
+
+  &__actions-item
+    width: 100%
+    border: 0
+    background: transparent
+    color: #fff
+    text-align: left
+    font-size: 12px
+    line-height: 1.6
+    border-radius: 6px
+    padding: 6px 8px
+    cursor: pointer
+
+    &:hover
+      background-color: oklch(0.42 0.015 216.5)
+
+    &:disabled
+      opacity: .45
+
+      &:hover
+        background-color: transparent
+
+    &[data-action='delete']
+      color: oklch(0.78 0.18 20)
+
+      &:disabled
+        color: oklch(0.78 0.18 20 / .45)
+
+  &__edit
+    margin-top: 6px
+
+  &__textarea,
+  &__edit-textarea
+    margin-top: 0
+    min-height: 48px
+    resize: vertical
+    border-radius: 6px
+    padding-bottom: 34px
+
+    &:focus-visible
+      outline: none
+
+  &__field
+    position: relative
+
+  &__field-actions
+    position: absolute
+    left: 1px
+    right: 1px
+    bottom: 1px
+    border-radius: 0 0 5px 5px
+    padding: 2px 4px 8px
+    display: flex
+    justify-content: flex-end
+    gap: 6px
+
+  &__icon-button
+    width: 24px
+    height: 24px
+    border: 0
+    border-radius: 9999px
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    cursor: pointer
+    font-size: 14px
+    line-height: 1
+    padding: 0
+    transition: transform 0.15s ease
+
+    &:disabled
+      background-color: gray
+      opacity: .45
+      cursor: not-allowed
+      transform: none
+
+      &:hover
+        background-color: gray
+
+  &__icon-button--confirm
+    background-color: #4f46e5
+    color: #fff
+
+    &:hover
+      background-color: #4338ca
+
+  &__icon-button--cancel
+    background-color: #eef2ff
+    color: #4f46e5
+
+    &:hover
+      background-color: #e0e7ff
+
+  &__replies
+    margin-top: 8px
+    display: flex
+    flex-direction: column
+    gap: 8px
+
+  &__reply
+    padding-top: 8px
+    border-top: 1px solid oklch(0.45 0.017 213.2)
+
+.mk-summary-pin
+  position: absolute
+  z-index: 9999
+  min-width: 30px
+  height: 30px
+  padding: 0 8px
+  border: 3px solid oklch(0.275 0.011 216.9 / .75)
+  border-radius: 9999px
+  background-color: oklch(0.62 0.19 258.3)
+  color: #fff
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.35)
+  box-sizing: border-box
+  font-family: sans-serif
+  font-size: 12px
+  line-height: 1
+  font-weight: 700
+  cursor: pointer
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  white-space: nowrap
+
+.mk-summary-pin-popup
+  position: absolute
+  z-index: 10000
+  width: 260px
+  max-height: min(60vh, 360px)
+  overflow: auto
+  padding: 12px
+  border-radius: 8px
+  background-color: oklch(0.275 0.011 216.9 / .9)
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.25)
+  backdrop-filter: blur(3px)
+  box-sizing: border-box
+  font-family: sans-serif
+  display: flex
+  flex-direction: column
+  gap: 8px
+
+  &__title
+    color: oklch(0.784 0.013 216.3)
+    font-size: 11px
+    line-height: 1.5
+
+  &__list
+    display: flex
+    flex-direction: column
+    gap: 6px
+
+  &__item
+    width: 100%
+    display: grid
+    grid-template-columns: 10px 56px 1fr
+    gap: 8px
+    align-items: center
+    border: 0
+    border-radius: 6px
+    background: oklch(0.35 0.012 216.5)
+    color: #fff
+    text-align: left
+    font-size: 12px
+    line-height: 1.5
+    padding: 8px
+    cursor: pointer
+
+    &:hover
+      background-color: oklch(0.42 0.015 216.5)
+
+  &__item-marker
+    width: 10px
+    height: 10px
+    border-radius: 9999px
+    background: var(--mk-summary-item-color, oklch(0.67 0.18 256.1))
+
+  &__item-kind
+    color: oklch(0.784 0.013 216.3)
+    font-size: 10px
+    text-transform: uppercase
+    letter-spacing: .04em
+
+  &__item-label
+    overflow-wrap: anywhere
+
+.mk-note-pin
+  position: absolute
+  background-color: #2a9d8f
+  box-sizing: border-box
+  width: 30px
+  height: 30px
+  font-weight: bold
+  color: #fff
+  text-decoration: none
+  border: 2px solid oklch(0.275 0.011 216.9 / .7)
+  border-radius: 4px
+  font-size: 15px
+  margin: 0
+  scroll-margin-top: 100px
+  min-width: 30px
+  overflow: hidden
+  cursor: pointer
+  z-index: 9999
+  display: flex
+  justify-content: center
+  align-items: center
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.35)
+
+  &__label
+    display: inline-flex
+    width: 18px
+    height: 18px
+    align-items: center
+    justify-content: center
+
+.mk-note-pin-popup
+  position: absolute
+  z-index: 10000
+  width: 240px
+  padding: 16px
+  border-radius: 8px
+  background-color: oklch(0.275 0.011 216.9 / .9)
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.25)
+  backdrop-filter: blur(3px)
+  box-sizing: border-box
+  font-family: sans-serif
+
+  &__meta
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 8px
+    color: oklch(0.784 0.013 216.3)
+    font-size: 11px
+    line-height: 1.6
+    margin-bottom: 4px
+
+  &__meta-text
+    min-width: 0
+    overflow-wrap: anywhere
+
+  &__body
+    color: rgb(255, 255, 255)
+    font-size: 12px
+    line-height: 1.6
+    word-break: break-word
+
+    ul
+      margin: 0 0 8px
+      padding-left: 12px
+      list-style-type: disc
+      font-size: 12px
+
+    li
+      margin: 0
+
+    p
+      margin: 0 0 8px
+
+      &:last-child
+        margin-bottom: 0
+
+    b
+      font-weight: 700
+
+  &__name
+    font-weight: 700

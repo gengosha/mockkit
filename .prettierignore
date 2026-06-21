@@ -1,0 +1,17 @@
+# Build outputs
+**/dist/**
+**/dist-test/**
+
+# Dependencies
+**/node_modules/**
+
+# Other generated files
+*.d.ts
+
+# CLI
+packages/cli/sandbox
+
+# Viewer
+packages/viewer/.wrangler
+packages/viewer/dist-cli
+packages/viewer/public
