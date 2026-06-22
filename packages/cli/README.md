@@ -163,7 +163,7 @@ After resolution, the selected site ID is written back to `mockkit.json`.
 `dev` starts the development workflow and keeps `mockkit-manifest.json` in sync.
 
 ```bash
-mockkit dev [projectDir]
+mockkit dev [projectDir] [options]
 ```
 
 Behavior:
@@ -171,6 +171,10 @@ Behavior:
 - Runs `build.devCommand` from `mockkit.json`.
 - Starts the MockKit Viewer development server.
 - Watches `mockkit.json`, and when it changes, rewrites `mockkit-manifest.json` in the configured `build.publicDir`.
+
+### Options
+
+- `--host <host>`: Pass host bind address to MockKit Viewer (for example, `0.0.0.0`).
 
 ## `generate`
 

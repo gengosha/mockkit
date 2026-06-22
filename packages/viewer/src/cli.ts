@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 type ServeOptions = {
   port?: string
+  host?: string
   upstream?: string
   supabaseUrl?: string
   supabaseAnonKey?: string
@@ -53,6 +54,21 @@ function parseServeArgs(args: string[]): ServeOptions {
 
     if (token.startsWith('--port=')) {
       result.port = token.split('=').slice(1).join('=')
+      continue
+    }
+
+    if (token === '--host') {
+      const value = args[index + 1]
+      if (!value) {
+        throw new Error(`${token} requires a value`)
+      }
+      result.host = value
+      index += 1
+      continue
+    }
+
+    if (token.startsWith('--host=')) {
+      result.host = token.split('=').slice(1).join('=')
       continue
     }
 
@@ -142,6 +158,9 @@ function runServe(options: ServeOptions): void {
   if (options.port) {
     wranglerArgs.push('--port', options.port)
   }
+  if (options.host) {
+    wranglerArgs.push('--ip', options.host)
+  }
 
   if (options.upstream) {
     wranglerArgs.push('--var', `DEFAULT_UPSTREAM:${options.upstream}`)
@@ -196,6 +215,7 @@ Usage:
 
 Options:
   -p, --port <port>        Set viewer port
+  --host <host>            Set host for wrangler dev bind address
   -u, --upstream <url>     Set DEFAULT_UPSTREAM at runtime
   --supabase-url <url>     Set SUPABASE_URL at runtime
   --supabase-anon-key <k>  Set SUPABASE_ANON_KEY at runtime

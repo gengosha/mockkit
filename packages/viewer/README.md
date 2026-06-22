@@ -37,14 +37,16 @@ These options are available only in standalone mode and cannot be used in dev mo
 
 ```bash
 npx @mockkit/viewer serve --port 8888
+npx @mockkit/viewer serve --host 0.0.0.0
 npx @mockkit/viewer serve --upstream http://localhost:8080
 ```
 
 - `--port`, `-p`: Port for the Viewer server to listen on
+- `--host`: Host/IP for the Viewer server to bind to
 - `--upstream`, `-u`: Set `DEFAULT_UPSTREAM` at runtime
 
 Additional `wrangler dev` options can be passed after `--`:
 
 ```bash
-npx @mockkit/viewer serve -- --host 0.0.0.0
+npx @mockkit/viewer serve -- --inspector-port 9229
 ```

@@ -10,6 +10,7 @@ import { assertMockkitJsonExists, assertProjectRootIsDirectory } from '../utils/
 import { formatBoxedLines } from '../utils/stdout.js'
 
 type DevCommandOptions = {
+  host?: string
   supabaseUrl?: string
   supabaseAnonKey?: string
 }
@@ -26,6 +27,9 @@ export async function dev(projectDir = '.', options: DevCommandOptions = {}): Pr
   const viewerDevInvocation = resolveViewerDevInvocation()
   const defaultUpstream = `http://localhost:${mockkitJson.build.devPort}`
   const viewerArgs = [...viewerDevInvocation.args, '--upstream', defaultUpstream]
+  if (options.host) {
+    viewerArgs.push('--host', options.host)
+  }
   if (options.supabaseUrl) {
     viewerArgs.push('--supabase-url', options.supabaseUrl)
   }

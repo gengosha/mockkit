@@ -22,6 +22,7 @@ program
   .command('dev')
   .description('Start the development server')
   .argument('[projectDir]', 'Project directory', '.')
+  .option('--host <host>', 'Host bind address for viewer')
   .addOption(new Option('--supabase-url <url>', 'Supabase URL override for viewer').hideHelp())
   .addOption(new Option('--supabase-anon-key <key>', 'Supabase anon key override for viewer').hideHelp())
   .action((projectDir, options) => dev(projectDir, options))
