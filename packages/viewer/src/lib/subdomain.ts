@@ -4,8 +4,13 @@ import { stringify as uuidStringify } from 'uuid'
 export const B32_SUBDOMAIN_PREFIX = 'b32-'
 
 const SITE_SUBDOMAIN_PATTERN = /^(?<encodedSiteId>[a-z2-7]+)(?:-(?<siteVersion>\d+))?$/i
+const IPV4_ADDRESS_PATTERN = /^(?:\d{1,3}\.){3}\d{1,3}$/
 
 export function getSubdomain(hostname: string): string | null {
+  if (isIpv4Address(hostname)) {
+    return null
+  }
+
   const labels = hostname.split('.').filter(Boolean)
   if (labels.length === 2 && labels[1] === 'localhost') {
     return labels[0] ?? null
@@ -44,4 +49,15 @@ export function decodeSiteIdBase32(encodedSiteId: string): string | null {
   } catch {
     return null
   }
+}
+
+function isIpv4Address(hostname: string): boolean {
+  if (!IPV4_ADDRESS_PATTERN.test(hostname)) {
+    return false
+  }
+
+  return hostname.split('.').every(label => {
+    const value = Number(label)
+    return Number.isInteger(value) && value >= 0 && value <= 255
+  })
 }
