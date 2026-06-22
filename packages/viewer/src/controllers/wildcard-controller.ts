@@ -36,6 +36,9 @@ export const wildcardController = async (c: Context<AppEnv>) => {
         })
       }
       try {
+        if (isWebSocketUpgradeRequest(c.req.raw)) {
+          return await proxyWebSocketRequest(proxyTargetUrl, proxyRequestInit)
+        }
         return await proxy(proxyTargetUrl.toString(), proxyRequestInit)
       } catch (error) {
         lastError = error
@@ -252,4 +255,26 @@ function applyProxyTargetHeaders(proxyHeaders: Headers, proxyTargetUrl: URL): vo
   proxyHeaders.set('origin', proxyTargetUrl.origin)
   proxyHeaders.set('host', proxyTargetUrl.host)
   proxyHeaders.set('referer', proxyTargetUrl.toString())
+}
+
+function isWebSocketUpgradeRequest(request: Request): boolean {
+  const connectionHeader = request.headers.get('connection')
+  const upgradeHeader = request.headers.get('upgrade')
+
+  return connectionHeader?.toLowerCase().includes('upgrade') === true && upgradeHeader?.toLowerCase() === 'websocket'
+}
+
+async function proxyWebSocketRequest(proxyTargetUrl: URL, requestInit: RequestInit): Promise<Response> {
+  const fetchTargetUrl = toFetchCompatibleUrl(proxyTargetUrl)
+  return fetch(fetchTargetUrl.toString(), requestInit)
+}
+
+function toFetchCompatibleUrl(url: URL): URL {
+  const fetchUrl = new URL(url.toString())
+  if (fetchUrl.protocol === 'ws:') {
+    fetchUrl.protocol = 'http:'
+  } else if (fetchUrl.protocol === 'wss:') {
+    fetchUrl.protocol = 'https:'
+  }
+  return fetchUrl
 }
