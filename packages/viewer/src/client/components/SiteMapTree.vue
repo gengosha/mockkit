@@ -89,6 +89,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import TreeItemActionMenu from './viewer/explorer/TreeItemActionMenu.vue'
 import type { SiteMapItem } from '../interfaces/Manifest'
+import { copyTextToClipboard } from '../lib/clipboard.js'
 
 const props = withDefaults(
   defineProps<{
@@ -171,18 +172,6 @@ function buildPageUrl(path: string) {
     return buildPagePath(path)
   }
   return `${window.location.origin}${buildPagePath(path)}${window.location.hash}`
-}
-
-async function copyTextToClipboard(text: string) {
-  if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
-    console.error('Clipboard API is unavailable')
-    return
-  }
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch (error) {
-    console.error('Failed to copy text to clipboard', error)
-  }
 }
 
 function createGroupMenuItems(): TreeItemMenuAction[] {
