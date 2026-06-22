@@ -168,9 +168,19 @@ function onDocumentKeydown(event: KeyboardEvent) {
   closeMenu()
 }
 
+function onWindowBlur() {
+  if (!isMenuOpen.value) {
+    return
+  }
+  if (document.activeElement instanceof HTMLIFrameElement) {
+    closeMenu()
+  }
+}
+
 onMounted(() => {
   window.addEventListener('resize', handleViewportChange)
   window.addEventListener('scroll', handleViewportChange, true)
+  window.addEventListener('blur', onWindowBlur)
   document.addEventListener('pointerdown', onDocumentPointerDown)
   document.addEventListener('keydown', onDocumentKeydown)
 })
@@ -178,6 +188,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleViewportChange)
   window.removeEventListener('scroll', handleViewportChange, true)
+  window.removeEventListener('blur', onWindowBlur)
   document.removeEventListener('pointerdown', onDocumentPointerDown)
   document.removeEventListener('keydown', onDocumentKeydown)
   unlockSidebarScroll()
