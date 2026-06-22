@@ -17,7 +17,7 @@ npx @mockkit/cli publish
 - `mockkit init [projectDir]`: Create or overwrite `mockkit.json` with interactive prompts.
 - `mockkit configure [--clear]`: Save or clear your MockKit API Key.
 - `mockkit publish [projectDir] [--site-id <id>] [--dist-path <path>]`: Upload static build artifacts.
-- `mockkit dev [projectDir]`: Run the dev command defined in `mockkit.json`.
+- `mockkit dev [projectDir] [--host <host>]`: Run the dev command defined in `mockkit.json`.
 - `mockkit generate [projectDir]`: Run the static generation command defined in `mockkit.json`.
 - `mockkit manifest [projectDir]`: Sync `mockkit-manifest.json` from `mockkit.json`.
 
