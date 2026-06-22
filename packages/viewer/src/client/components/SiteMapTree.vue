@@ -26,7 +26,7 @@
                 />
               </svg>
             </span>
-            <Tippy :content="item.name" placement="right" theme="site-map-name">
+            <Tippy :content="item.name" placement="right" theme="site-map-name" :offset="[0, 34]">
               <span class="block min-w-0 flex-1 truncate">
                 {{ item.name }}
               </span>
@@ -61,7 +61,7 @@
             "
             @click="goToPage(item.path)"
           >
-            <Tippy :content="item.name" placement="right" theme="site-map-name">
+            <Tippy :content="item.name" placement="right" theme="site-map-name" :offset="[0, 34]">
               <span class="block min-w-0 truncate">
                 {{ item.name }}
               </span>
@@ -244,10 +244,21 @@ defineExpose<SiteMapTreeExposed>({
 })
 </script>
 
-<style>
-.tippy-box[data-theme~='site-map-name'] {
-  background-color: var(--color-mist-800);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-}
+<style lang="sass">
+.tippy-box[data-theme~='site-map-name']
+  background-color: var(--color-mist-800)
+  font-size: var(--text-sm)
+  line-height: var(--text-sm--line-height)
+
+.tippy-box[data-theme~='site-map-name'][data-placement^='top'] > .tippy-arrow::before
+  border-top-color: var(--color-mist-800)
+
+.tippy-box[data-theme~='site-map-name'][data-placement^='bottom'] > .tippy-arrow::before
+  border-bottom-color: var(--color-mist-800)
+
+.tippy-box[data-theme~='site-map-name'][data-placement^='left'] > .tippy-arrow::before
+  border-left-color: var(--color-mist-800)
+
+.tippy-box[data-theme~='site-map-name'][data-placement^='right'] > .tippy-arrow::before
+  border-right-color: var(--color-mist-800)
 </style>
