@@ -6,31 +6,38 @@
       :class="{ 'mb-2': item.type === 'group' }"
     >
       <template v-if="item.type === 'group'">
-        <button
-          type="button"
-          class="flex w-full min-w-0 items-center text-left font-bold hover:text-mist-200"
-          @click="toggleGroup(index)"
-        >
-          <span class="inline-flex h-3 w-3 items-center justify-center">
-            <svg
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              class="h-4 w-4 transition-transform duration-150"
-              :style="{ transform: `scaleX(-1) rotate(${isGroupOpen(index) ? -90 : 0}deg)` }"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M12.78 4.47a.75.75 0 0 1 0 1.06L8.31 10l4.47 4.47a.75.75 0 0 1-1.06 1.06l-5-5a.75.75 0 0 1 0-1.06l5-5a.75.75 0 0 1 1.06 0Z"
-                clip-rule="evenodd"
-              />
-            </svg>
-          </span>
-          <Tippy :content="item.name" placement="right" theme="site-map-name">
-            <span class="block min-w-0 flex-1 truncate">
-              {{ item.name }}
+        <div class="group relative">
+          <button
+            type="button"
+            class="flex w-full min-w-0 items-center text-left font-bold group-focus-within:pr-10 group-hover:pr-10 group-hover:text-mist-200"
+            @click="toggleGroup(index)"
+          >
+            <span class="inline-flex h-3 w-3 items-center justify-center">
+              <svg
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                class="h-4 w-4 transition-transform duration-150"
+                :style="{ transform: `scaleX(-1) rotate(${isGroupOpen(index) ? -90 : 0}deg)` }"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M12.78 4.47a.75.75 0 0 1 0 1.06L8.31 10l4.47 4.47a.75.75 0 0 1-1.06 1.06l-5-5a.75.75 0 0 1 0-1.06l5-5a.75.75 0 0 1 1.06 0Z"
+                  clip-rule="evenodd"
+                />
+              </svg>
             </span>
-          </Tippy>
-        </button>
+            <Tippy :content="item.name" placement="right" theme="site-map-name">
+              <span class="block min-w-0 flex-1 truncate">
+                {{ item.name }}
+              </span>
+            </Tippy>
+          </button>
+          <div
+            class="pointer-events-none absolute top-1/2 right-1 -translate-y-1/2 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+          >
+            <TreeItemActionMenu :menu-label="t('explorer.treeItemOptions')" :menu-items="createGroupMenuItems()" />
+          </div>
+        </div>
         <div v-if="isGroupOpen(index)" class="ml-2 border-l border-mist-600 pl-1">
           <SiteMapTree
             :ref="element => setChildTreeRef(index, element)"
@@ -42,23 +49,33 @@
         </div>
       </template>
       <template v-else>
-        <button
-          :ref="element => setPageButtonRef(index, element)"
-          type="button"
-          class="block w-full rounded-md px-2 py-1 text-left"
-          :class="
-            item.path === selectedPath
-              ? 'bg-mist-700 text-white ring-1 ring-mist-500'
-              : 'text-mist-200 hover:bg-mist-700 hover:text-white'
-          "
-          @click="goToPage(item.path)"
-        >
-          <Tippy :content="item.name" placement="right" theme="site-map-name">
-            <span class="block min-w-0 truncate">
-              {{ item.name }}
-            </span>
-          </Tippy>
-        </button>
+        <div class="group relative">
+          <button
+            :ref="element => setPageButtonRef(index, element)"
+            type="button"
+            class="block w-full min-w-0 rounded-md px-2 py-1 text-left group-focus-within:pr-10 group-hover:pr-10"
+            :class="
+              item.path === selectedPath
+                ? 'bg-mist-700 text-white ring-1 ring-mist-500'
+                : 'text-mist-200 group-hover:bg-mist-700 group-hover:text-white'
+            "
+            @click="goToPage(item.path)"
+          >
+            <Tippy :content="item.name" placement="right" theme="site-map-name">
+              <span class="block min-w-0 truncate">
+                {{ item.name }}
+              </span>
+            </Tippy>
+          </button>
+          <div
+            class="pointer-events-none absolute top-1/2 right-1 -translate-y-1/2 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+          >
+            <TreeItemActionMenu
+              :menu-label="t('explorer.treeItemOptions')"
+              :menu-items="createPageMenuItems(item.name, item.path)"
+            />
+          </div>
+        </div>
       </template>
     </li>
   </ul>
@@ -68,7 +85,9 @@
 import { Tippy } from 'vue-tippy'
 import 'tippy.js/dist/tippy.css'
 import { nextTick, ref, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import TreeItemActionMenu from './viewer/explorer/TreeItemActionMenu.vue'
 import type { SiteMapItem } from '../interfaces/Manifest'
 
 const props = withDefaults(
@@ -88,9 +107,16 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
+const { t } = useI18n()
 const collapsedGroupIndexes = ref(new Set<number>())
 const childTreeRefs = ref(new Map<number, SiteMapTreeExposed>())
 const pageButtonRefs = ref(new Map<number, HTMLButtonElement>())
+
+type TreeItemMenuAction = {
+  key: string
+  label: string
+  onSelect: () => void | Promise<void>
+}
 
 const isGroupOpen = (index: number) => !collapsedGroupIndexes.value.has(index)
 
@@ -133,6 +159,54 @@ function setPageButtonRef(index: number, element: unknown) {
 
 function normalizePath(path: string) {
   return path.replace(/^\/+/, '')
+}
+
+function buildPagePath(path: string) {
+  const normalizedPath = normalizePath(path)
+  return normalizedPath ? `/~/${normalizedPath}` : '/~/'
+}
+
+function buildPageUrl(path: string) {
+  if (typeof window === 'undefined') {
+    return buildPagePath(path)
+  }
+  return `${window.location.origin}${buildPagePath(path)}${window.location.hash}`
+}
+
+async function copyTextToClipboard(text: string) {
+  if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+    console.error('Clipboard API is unavailable')
+    return
+  }
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch (error) {
+    console.error('Failed to copy text to clipboard', error)
+  }
+}
+
+function createGroupMenuItems(): TreeItemMenuAction[] {
+  return []
+}
+
+function createPageMenuItems(name: string, path: string): TreeItemMenuAction[] {
+  return [
+    {
+      key: 'copy-page-name',
+      label: t('explorer.copyPageName'),
+      onSelect: () => copyTextToClipboard(name),
+    },
+    {
+      key: 'copy-page-link',
+      label: t('explorer.copyPageLink'),
+      onSelect: () => copyTextToClipboard(buildPageUrl(path)),
+    },
+    {
+      key: 'copy-page-link-markdown',
+      label: t('explorer.copyPageLinkAsMarkdown'),
+      onSelect: () => copyTextToClipboard(`[${name}](${buildPageUrl(path)})`),
+    },
+  ]
 }
 
 function pathEquals(leftPath: string, rightPath: string) {

@@ -14,8 +14,12 @@ const ja = {
     siteVersionPrefix: 'V',
     notLatestVersion: '最新のバージョンではありません',
     siteVersionOptions: 'バージョン操作',
+    treeItemOptions: '画面操作',
     deleteCurrentVersion: 'このバージョンを削除',
     confirmDeleteVersion: 'バージョン{version}を本当に削除しますか？\nこの操作は取り消せません',
+    copyPageName: '画面名をコピー',
+    copyPageLink: 'リンクをコピー',
+    copyPageLinkAsMarkdown: 'Markdown としてコピー',
   },
   inspector: {
     path: 'パス',

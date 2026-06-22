@@ -14,8 +14,12 @@ const en = {
     siteVersionPrefix: 'V',
     notLatestVersion: 'Not the latest version',
     siteVersionOptions: 'Version options',
+    treeItemOptions: 'Page options',
     deleteCurrentVersion: 'Delete this version',
     confirmDeleteVersion: 'Are you sure you want to delete version {version}?\nThis action cannot be undone.',
+    copyPageName: 'Copy page name',
+    copyPageLink: 'Copy link',
+    copyPageLinkAsMarkdown: 'Copy link as Markdown',
   },
   inspector: {
     path: 'Path',
