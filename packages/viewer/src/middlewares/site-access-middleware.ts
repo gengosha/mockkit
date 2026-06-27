@@ -30,6 +30,7 @@ export const siteAccessMiddleware = async (c: Context<AppEnv>, next: Next) => {
   // Redirect to the login page if extraction of the access token from the Supabase cookie fails
   const accessToken = getAccessToken(c)
   if (!accessToken) {
+    console.log('[siteAccessMiddleware] missing_access_token', { hostname, subdomain, parsedSiteSubdomain, siteId })
     return createLoginRedirect(c)
   }
 
@@ -37,6 +38,7 @@ export const siteAccessMiddleware = async (c: Context<AppEnv>, next: Next) => {
   const authedSupabase = createSupabaseAuthedClient(c.env, accessToken)
   const { data: userData, error: userError } = await authedSupabase.auth.getUser(accessToken)
   if (userError || !userData.user) {
+    console.log('[siteAccessMiddleware] missing_user_data', { hostname, subdomain, parsedSiteSubdomain, siteId })
     return createLoginRedirect(c)
   }
 
