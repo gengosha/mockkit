@@ -211,6 +211,9 @@ export async function publish(projectDir = '.', options: PublishOptions = {}): P
       ],
     })
   } catch (error) {
+    if (isExitSignal(error)) {
+      throw error
+    }
     statusLine.end()
     exit({
       type: 'error',
@@ -408,4 +411,13 @@ async function requestJson<T = unknown>(url: string, init: RequestInit): Promise
   }
 
   return (await response.json()) as T
+}
+
+function isExitSignal(error: unknown): error is { __mockkitExit: true; payload: unknown } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    '__mockkitExit' in error &&
+    (error as { __mockkitExit?: unknown }).__mockkitExit === true
+  )
 }

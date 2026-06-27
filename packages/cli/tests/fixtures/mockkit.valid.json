@@ -1,0 +1,23 @@
+{
+  "name": "fixture-site",
+  "sitemap": [
+    {
+      "type": "page",
+      "name": "Home",
+      "path": "/"
+    }
+  ],
+  "settings": {
+    "path": {
+      "normalizeTrailingSlash": "preserve"
+    }
+  },
+  "build": {
+    "engine": "manual",
+    "distDir": "./dist",
+    "publicDir": "./public",
+    "devPort": 8080,
+    "devCommand": "npm run dev",
+    "generateCommand": "npm run generate"
+  }
+}

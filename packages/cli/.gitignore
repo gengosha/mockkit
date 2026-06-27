@@ -4,3 +4,6 @@ dist/
 # sandbox
 sandbox/**/*
 !sandbox/.keep
+
+# tests
+coverage/

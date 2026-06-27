@@ -14,7 +14,11 @@
     "build": "tsc",
     "dev": "sh ./src/scripts/dev.sh",
     "clean": "sh ./src/scripts/clean.sh",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "pretest": "pnpm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "vitest run tests/e2e",
     "prepack": "$npm_execpath run build"
   },
   "keywords": [],

@@ -1,7 +1,7 @@
 export interface MockkitJsonOptions {
   name: string
   build: {
-    engine: '11ty'
+    engine: 'manual' | 'nuxt'
     devPort: number
   }
   viewer: {

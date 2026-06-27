@@ -2,7 +2,7 @@
 
 `@mockkit/cli` helps you initialize mockups, wireframes, or frontend apps built with static site generators (SSG) as MockKit projects, preview them in a development environment, and publish them to [MockKit](https://mockkit.app).
 
-## Geting Started
+## Getting Started
 
 ```bash
 cd /path/to/your/existing/mockup/site
@@ -76,7 +76,7 @@ mockkit generate
 mockkit publish
 ```
 
-## `init`
+### `init`
 
 `init` creates `mockkit.json` in the target directory.
 
@@ -86,7 +86,7 @@ If not specified, projectDir defaults to the current directory.
 mockkit init [projectDir]
 ```
 
-### Prompt flow
+#### Prompt flow
 
 `init` asks for:
 
@@ -100,7 +100,7 @@ mockkit init [projectDir]
 
 If `mockkit.json` already exists, the CLI asks for overwrite confirmation first.
 
-### Nuxt detection behavior
+#### Nuxt detection behavior
 
 When `nuxt` is selected, the CLI detects defaults from one of:
 
@@ -111,7 +111,7 @@ When `nuxt` is selected, the CLI detects defaults from one of:
 
 If none is found, `init` aborts.
 
-## `configure`
+### `configure`
 
 `configure` stores your API Key in:
 
@@ -129,7 +129,7 @@ To remove the saved key:
 mockkit configure --clear
 ```
 
-## `publish`
+### `publish`
 
 `publish` uploads files from your built output directory to MockKit.
 
@@ -137,18 +137,18 @@ mockkit configure --clear
 mockkit publish [projectDir] [options]
 ```
 
-### Options
+#### Options
 
 - `--site-id <id>`: Use this site ID directly.
 - `--dist-path <path>`: Build artifact directory.
 
-### Requirements
+#### Requirements
 
 - `mockkit.json` must exist in `projectDir`.
 - `dist-path` must exist and be a directory.
 - At least one file must exist under `dist-path`.
 
-### Site ID resolution order
+#### Site ID resolution order
 
 When `--site-id` is not provided, the CLI resolves site ID in this order:
 
@@ -158,7 +158,7 @@ When `--site-id` is not provided, the CLI resolves site ID in this order:
 
 After resolution, the selected site ID is written back to `mockkit.json`.
 
-## `dev`
+### `dev`
 
 `dev` starts the development workflow and keeps `mockkit-manifest.json` in sync.
 
@@ -172,11 +172,11 @@ Behavior:
 - Starts the MockKit Viewer development server.
 - Watches `mockkit.json`, and when it changes, rewrites `mockkit-manifest.json` in the configured `build.publicDir`.
 
-### Options
+#### Options
 
 - `--host <host>`: Pass host bind address to MockKit Viewer (for example, `0.0.0.0`).
 
-## `generate`
+### `generate`
 
 `generate` runs `build.generateCommand` from `mockkit.json` in `projectDir`.
 
@@ -188,7 +188,7 @@ If not specified, projectDir defaults to the current directory.
 
 Before running the generation command, `generate` rewrites `mockkit-manifest.json` in the configured `build.publicDir`.
 
-## `manifest`
+### `manifest`
 
 `manifest` syncs `mockkit-manifest.json` from `mockkit.json`.
 
@@ -197,6 +197,21 @@ mockkit manifest [projectDir]
 ```
 
 If not specified, projectDir defaults to the current directory.
+
+## Development
+
+### Run tests
+
+```bash
+pnpm --filter @mockkit/cli test
+```
+
+Available test commands:
+
+- `pnpm test`: Run all test suites once (`unit`, `integration`, `e2e`)
+- `pnpm test:watch`: Run tests in watch mode
+- `pnpm test:coverage`: Run tests with V8 coverage output
+- `pnpm test:e2e`: Run only E2E tests
 
 ## Troubleshooting
 

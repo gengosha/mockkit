@@ -124,7 +124,7 @@ function execute(result: InquireResult): void {
     case 'standard-11ty':
       mockkitJson = {
         build: {
-          engine: '11ty',
+          engine: 'manual',
           devPort: 3000,
         },
         viewer: {
