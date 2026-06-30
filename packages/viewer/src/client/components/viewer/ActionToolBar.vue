@@ -74,19 +74,6 @@
             <button
               type="button"
               class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-mist-100 hover:bg-mist-600"
-              @click="togglePastVisibility(); close()"
-            >
-              <i
-                class="bi bi-check text-sm leading-none"
-                :class="props.commentVisibilityScope.past ? 'opacity-100' : 'opacity-0'"
-                aria-hidden="true"
-              ></i>
-              <span>{{ t('actionToolBar.pastCommentVisibility') }}</span>
-            </button>
-            <!-- prettier-ignore -->
-            <button
-              type="button"
-              class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-mist-100 hover:bg-mist-600"
               @click="toggleResolvedVisibility(); close()"
             >
               <i
@@ -95,6 +82,19 @@
                 aria-hidden="true"
               ></i>
               <span>{{ t('actionToolBar.resolvedCommentVisibility') }}</span>
+            </button>
+            <!-- prettier-ignore -->
+            <button
+              type="button"
+              class="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-mist-100 hover:bg-mist-600"
+              @click="togglePastVisibility(); close()"
+            >
+              <i
+                class="bi bi-check text-sm leading-none"
+                :class="props.commentVisibilityScope.past ? 'opacity-100' : 'opacity-0'"
+                aria-hidden="true"
+              ></i>
+              <span>{{ t('actionToolBar.pastCommentVisibility') }}</span>
             </button>
           </PopoverPanel>
         </Popover>

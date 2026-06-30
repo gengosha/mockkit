@@ -8,7 +8,9 @@
       <CommentPane
         v-if="canUseCommentFunctionality"
         :comments="comments"
+        :comment-visibility-scope="commentVisibilityScope"
         @comment-select="emit('comment-select', $event)"
+        @comment-visibility-scope-change="emit('comment-visibility-scope-change', $event)"
       />
       <DevNotePane :dev-notes="devNotes" @dev-note-select="emit('dev-note-select', $event)" />
     </div>
@@ -28,11 +30,16 @@ defineProps<{
   comments: CommentPinPayload[]
   devNotes: DevNotePinPayload[]
   canUseCommentFunctionality: boolean
+  commentVisibilityScope: {
+    past: boolean
+    resolved: boolean
+  }
 }>()
 
 const emit = defineEmits<{
   collapse: []
   'comment-select': [commentId: string]
+  'comment-visibility-scope-change': [scope: { past: boolean; resolved: boolean }]
   'dev-note-select': [noteId: string]
 }>()
 </script>

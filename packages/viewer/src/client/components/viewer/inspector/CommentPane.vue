@@ -63,19 +63,40 @@
 <script setup lang="ts">
 import type { CommentPinPayload } from '../../../../types/comment-pin-payload'
 import CheckBox from '../../common/CheckBox.vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   comments: CommentPinPayload[]
+  commentVisibilityScope: {
+    past: boolean
+    resolved: boolean
+  }
 }>()
 const emit = defineEmits<{
   'comment-select': [commentId: string]
+  'comment-visibility-scope-change': [scope: { past: boolean; resolved: boolean }]
 }>()
 
 const { t } = useI18n()
-const showResolvedComments = ref(true)
-const showPastVersionComments = ref(true)
+const showResolvedComments = computed({
+  get: () => props.commentVisibilityScope.resolved,
+  set: (visible: boolean) => {
+    emit('comment-visibility-scope-change', {
+      ...props.commentVisibilityScope,
+      resolved: visible,
+    })
+  },
+})
+const showPastVersionComments = computed({
+  get: () => props.commentVisibilityScope.past,
+  set: (visible: boolean) => {
+    emit('comment-visibility-scope-change', {
+      ...props.commentVisibilityScope,
+      past: visible,
+    })
+  },
+})
 
 const filteredComments = computed(() => {
   return props.comments.filter(comment => {

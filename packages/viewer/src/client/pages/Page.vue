@@ -42,8 +42,10 @@
         :comments="currentPathComments"
         :dev-notes="currentPathDevNotes"
         :can-use-comment-functionality="canUseCommentFunctionality"
+        :comment-visibility-scope="commentVisibilityScope"
         @collapse="isCommentOpen = false"
         @comment-select="handleCommentTileSelect"
+        @comment-visibility-scope-change="handleCommentVisibilityScopeChange"
         @dev-note-select="handleDevNoteTileSelect"
       />
     </Transition>
