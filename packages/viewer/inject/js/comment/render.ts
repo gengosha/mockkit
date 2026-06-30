@@ -1,5 +1,6 @@
 import type { CommentPinPayload } from '../../../src/types/comment-pin-payload'
 import { renderElement } from '../lib/html-helper'
+import { createShadowHost } from '../lib/shadow-dom'
 import type { SharedPinRenderItem } from '../renderer/pin'
 import { resolveAnchorBySelector } from './anchor'
 import { mountCommentPopupInteractions } from './popup-interactions'
@@ -108,10 +109,8 @@ export function createRenderItem({ comment, anchor, isSelectorFallback }: Resolv
       depth: 'boundary',
     },
     renderPin: () => {
-      const pin = renderElement<HTMLDivElement>(buildCommentPinTemplate(comment))
-      if (!pin) {
-        return createCommentPin(comment, isSelectorFallback)
-      }
+      const pinContent = renderElement<HTMLDivElement>(buildCommentPinTemplate(comment))
+      const pin = pinContent ?? createCommentPin(comment, isSelectorFallback)
       if (comment.isPastVersion) {
         pin.setAttribute('data-mockkit-comment-past-version', 'true')
       }
@@ -121,11 +120,23 @@ export function createRenderItem({ comment, anchor, isSelectorFallback }: Resolv
       if (isSelectorFallback) {
         pin.setAttribute('data-mockkit-selector-fallback', 'true')
       }
-      return pin
+      const host = createShadowHost(pin)
+      host.setAttribute('data-mockkit-comment-pin', 'true')
+      host.setAttribute('data-mockkit-inspector-ui', 'true')
+      host.setAttribute('role', 'button')
+      host.setAttribute('tabindex', '0')
+      host.setAttribute('data-comment-id', comment.id)
+      return host
     },
     createDetailPopup: () => {
-      const root = renderElement<HTMLDivElement>(buildCommentPopupTemplate(comment, isSelectorFallback))
-      return root ?? null
+      const popupContent = renderElement<HTMLDivElement>(buildCommentPopupTemplate(comment, isSelectorFallback))
+      if (!popupContent) {
+        return null
+      }
+      const host = createShadowHost(popupContent)
+      host.setAttribute('data-mockkit-inspector-ui', 'true')
+      host.setAttribute('data-mockkit-popup-kind', 'comment')
+      return host
     },
     mountDetailPopup: popup => {
       mountCommentPopupInteractions(popup, comment)

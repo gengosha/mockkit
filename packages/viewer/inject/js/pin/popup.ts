@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from 'lit-html'
 import { t } from '../i18n'
 import { renderElement } from '../lib/html-helper'
+import { createShadowHost } from '../lib/shadow-dom'
 import type { NoteSnapshot, ValidationConstraint, ValidationNoteElement } from './types'
 
 function splitPopupTextLines(text: string): string[] {
@@ -242,20 +243,29 @@ function createDataNotePopupFallbackElement(noteText: string): HTMLDivElement {
 }
 
 export function createPopupElement(snapshot: NoteSnapshot): HTMLDivElement | null {
+  const toShadowHost = (popupContent: HTMLDivElement): HTMLDivElement => {
+    const host = createShadowHost(popupContent)
+    host.setAttribute('data-mockkit-inspector-ui', 'true')
+    host.setAttribute('data-mockkit-popup-kind', 'note')
+    return host
+  }
+
   if (snapshot.kind === 'mk-note') {
     const contentNodes = Array.from(snapshot.note.childNodes).map(node => node.cloneNode(true))
     try {
-      return renderElement<HTMLDivElement>(buildMkNotePopupTemplate(contentNodes))
+      const popup = renderElement<HTMLDivElement>(buildMkNotePopupTemplate(contentNodes))
+      return popup ? toShadowHost(popup) : toShadowHost(createMkNotePopupFallbackElement(contentNodes))
     } catch {
-      return createMkNotePopupFallbackElement(contentNodes)
+      return toShadowHost(createMkNotePopupFallbackElement(contentNodes))
     }
   }
 
   if (snapshot.kind === 'data-note') {
     try {
-      return renderElement<HTMLDivElement>(buildDataNotePopupTemplate(snapshot.content))
+      const popup = renderElement<HTMLDivElement>(buildDataNotePopupTemplate(snapshot.content))
+      return popup ? toShadowHost(popup) : toShadowHost(createDataNotePopupFallbackElement(snapshot.content))
     } catch {
-      return createDataNotePopupFallbackElement(snapshot.content)
+      return toShadowHost(createDataNotePopupFallbackElement(snapshot.content))
     }
   }
 
@@ -266,10 +276,18 @@ export function createPopupElement(snapshot: NoteSnapshot): HTMLDivElement | nul
   const validationText = snapshot.note.getAttribute('data-mk-rules') ?? ''
 
   try {
-    return renderElement<HTMLDivElement>(
+    const popup = renderElement<HTMLDivElement>(
       buildValidationNotePopupTemplate(snapshot.note.getAttribute('name'), constraints, validationText),
     )
+    if (popup) {
+      return toShadowHost(popup)
+    }
+    return toShadowHost(
+      createValidationNotePopupFallbackElement(snapshot.note.getAttribute('name'), constraints, validationText),
+    )
   } catch {
-    return createValidationNotePopupFallbackElement(snapshot.note.getAttribute('name'), constraints, validationText)
+    return toShadowHost(
+      createValidationNotePopupFallbackElement(snapshot.note.getAttribute('name'), constraints, validationText),
+    )
   }
 }

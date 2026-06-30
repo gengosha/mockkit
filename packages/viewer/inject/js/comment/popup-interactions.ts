@@ -1,5 +1,6 @@
 import type { CommentPinPayload } from '../../../src/types/comment-pin-payload'
 import { t } from '../i18n'
+import { getDeepActiveElement, isNodeInsideHost } from '../lib/shadow-dom'
 import {
   postCommentDelete,
   postCommentEdit,
@@ -9,14 +10,15 @@ import {
 } from './message-bus'
 
 export function mountCommentPopupInteractions(root: HTMLDivElement, comment: CommentPinPayload): void {
-  const resolveButton = root.querySelector('.mk-comment-pin-popup__resolve')
-  const textarea = root.querySelector('.mk-comment-pin-popup__textarea')
-  const submitButton = root.querySelector('.mk-comment-pin-popup__submit')
-  const actionsTriggers = root.querySelectorAll('.mk-comment-pin-popup__actions-trigger')
-  const actionsMenu = root.querySelector('.mk-comment-pin-popup__actions-menu')
-  const editAction = root.querySelector('.mk-comment-pin-popup__actions-item[data-action="edit"]')
-  const relocateAction = root.querySelector('.mk-comment-pin-popup__actions-item[data-action="relocate"]')
-  const deleteAction = root.querySelector('.mk-comment-pin-popup__actions-item[data-action="delete"]')
+  const queryRoot: ParentNode = root.shadowRoot ?? root
+  const resolveButton = queryRoot.querySelector('.mk-comment-pin-popup__resolve')
+  const textarea = queryRoot.querySelector('.mk-comment-pin-popup__textarea')
+  const submitButton = queryRoot.querySelector('.mk-comment-pin-popup__submit')
+  const actionsTriggers = queryRoot.querySelectorAll('.mk-comment-pin-popup__actions-trigger')
+  const actionsMenu = queryRoot.querySelector('.mk-comment-pin-popup__actions-menu')
+  const editAction = queryRoot.querySelector('.mk-comment-pin-popup__actions-item[data-action="edit"]')
+  const relocateAction = queryRoot.querySelector('.mk-comment-pin-popup__actions-item[data-action="relocate"]')
+  const deleteAction = queryRoot.querySelector('.mk-comment-pin-popup__actions-item[data-action="delete"]')
   if (
     !(resolveButton instanceof HTMLButtonElement) ||
     !(textarea instanceof HTMLTextAreaElement) ||
@@ -135,7 +137,7 @@ export function mountCommentPopupInteractions(root: HTMLDivElement, comment: Com
     })
   })
 
-  const editableElements = Array.from(root.querySelectorAll('.mk-comment-pin-popup__editable'))
+  const editableElements = Array.from(queryRoot.querySelectorAll('.mk-comment-pin-popup__editable'))
   const editableMap = new Map<
     string,
     {
@@ -294,11 +296,11 @@ export function mountCommentPopupInteractions(root: HTMLDivElement, comment: Com
   })
 
   const hasFocusedCommentTextarea = (): boolean => {
-    const activeElement = document.activeElement
+    const activeElement = getDeepActiveElement()
     if (!(activeElement instanceof HTMLTextAreaElement)) {
       return false
     }
-    if (!root.contains(activeElement)) {
+    if (!isNodeInsideHost(activeElement, root)) {
       return false
     }
     return (
@@ -318,7 +320,7 @@ export function mountCommentPopupInteractions(root: HTMLDivElement, comment: Com
       hadFocusedCommentTextareaOnPointerDown = false
       return
     }
-    hadFocusedCommentTextareaOnPointerDown = hasFocusedCommentTextarea() && !root.contains(targetNode)
+    hadFocusedCommentTextareaOnPointerDown = hasFocusedCommentTextarea() && !isNodeInsideHost(targetNode, root)
   }
 
   const handleDocumentClick = (event: MouseEvent): void => {
@@ -331,7 +333,7 @@ export function mountCommentPopupInteractions(root: HTMLDivElement, comment: Com
       hadFocusedCommentTextareaOnPointerDown = false
       return
     }
-    if (root.contains(targetNode)) {
+    if (isNodeInsideHost(targetNode, root)) {
       hadFocusedCommentTextareaOnPointerDown = false
       return
     }

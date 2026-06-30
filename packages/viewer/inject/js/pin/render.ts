@@ -2,13 +2,14 @@ import { html, type TemplateResult } from 'lit-html'
 import type { DevNotePinPayload } from '../../../src/types/dev-note-pin-payload'
 import { t } from '../i18n'
 import { renderElement } from '../lib/html-helper'
+import { createShadowHost } from '../lib/shadow-dom'
 import type { SharedPinRenderItem } from '../renderer/pin'
 import { createPopupElement } from './popup'
 import type { NoteSnapshot } from './types'
 
 function buildMkNotePinTemplate(): TemplateResult {
   return html`
-    <div class="mk-note-pin" data-mockkit-pin="true" role="button" tabindex="0">
+    <div class="mk-note-pin">
       <span class="mk-note-pin__label">
         <i class="bi bi-journal-text text-lg leading-none" aria-hidden="true"></i>
       </span>
@@ -19,9 +20,6 @@ function buildMkNotePinTemplate(): TemplateResult {
 function createMkNotePinFallbackElement(): HTMLDivElement {
   const pin = document.createElement('div')
   pin.className = 'mk-note-pin'
-  pin.setAttribute('data-mockkit-pin', 'true')
-  pin.setAttribute('role', 'button')
-  pin.setAttribute('tabindex', '0')
 
   const label = document.createElement('span')
   label.className = 'mk-note-pin__label'
@@ -79,19 +77,26 @@ export function buildRenderItems(snapshots: NoteSnapshot[]): SharedPinRenderItem
         depth: snapshot.depth,
       },
       renderPin: () => {
+        const toShadowHost = (pinContent: HTMLDivElement): HTMLDivElement => {
+          const host = createShadowHost(pinContent)
+          host.setAttribute('data-mockkit-pin', 'true')
+          host.setAttribute('data-mockkit-inspector-ui', 'true')
+          host.setAttribute('role', 'button')
+          host.setAttribute('tabindex', '0')
+          host.setAttribute('data-note-id', pinId)
+          return host
+        }
+
         try {
           const pin = renderElement<HTMLDivElement>(buildMkNotePinTemplate())
           if (pin) {
-            pin.setAttribute('data-note-id', pinId)
-            return pin
+            return toShadowHost(pin)
           }
           const fallbackPin = createMkNotePinFallbackElement()
-          fallbackPin.setAttribute('data-note-id', pinId)
-          return fallbackPin
+          return toShadowHost(fallbackPin)
         } catch {
           const fallbackPin = createMkNotePinFallbackElement()
-          fallbackPin.setAttribute('data-note-id', pinId)
-          return fallbackPin
+          return toShadowHost(fallbackPin)
         }
       },
       createDetailPopup: () => createPopupElement(snapshot),

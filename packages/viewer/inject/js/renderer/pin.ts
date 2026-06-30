@@ -1,4 +1,5 @@
 import { getLocale, onLocaleChange, t } from '../i18n'
+import { createShadowHost, getDeepActiveElement, isNodeInsideHost } from '../lib/shadow-dom'
 import type { PinPosition } from '../pin/coords'
 import { calculatePinCoordinates } from '../pin/coords'
 
@@ -259,14 +260,13 @@ class SharedPinRendererManager {
     this.clearHidePopupTimer()
     this.removePopup()
 
-    const popup = document.createElement('div')
-    popup.className = 'mk-summary-pin-popup'
-    popup.setAttribute('data-mockkit-inspector-ui', 'true')
+    const popupContent = document.createElement('div')
+    popupContent.className = 'mk-summary-pin-popup'
 
     const title = document.createElement('div')
     title.className = 'mk-summary-pin-popup__title'
     title.textContent = t('summary.pinsNearby', { count: members.length })
-    popup.appendChild(title)
+    popupContent.appendChild(title)
 
     const list = document.createElement('div')
     list.className = 'mk-summary-pin-popup__list'
@@ -300,7 +300,10 @@ class SharedPinRendererManager {
       list.appendChild(button)
     })
 
-    popup.appendChild(list)
+    popupContent.appendChild(list)
+    const popup = createShadowHost(popupContent)
+    popup.setAttribute('data-mockkit-inspector-ui', 'true')
+    popup.setAttribute('data-mockkit-popup-kind', 'summary')
     popup.addEventListener('mouseenter', () => {
       this.clearHidePopupTimer()
     })
@@ -342,13 +345,14 @@ class SharedPinRendererManager {
   }
 
   private createSummaryPinElement(count: number): HTMLDivElement {
-    const pin = document.createElement('div')
-    pin.className = 'mk-summary-pin'
+    const pinContent = document.createElement('div')
+    pinContent.className = 'mk-summary-pin'
+    pinContent.textContent = count > 99 ? '99+' : String(count)
+    const pin = createShadowHost(pinContent)
     pin.setAttribute('data-mockkit-shared-pin', 'true')
     pin.setAttribute('data-mockkit-inspector-ui', 'true')
     pin.setAttribute('role', 'button')
     pin.setAttribute('tabindex', '0')
-    pin.textContent = count > 99 ? '99+' : String(count)
     return pin
   }
 
@@ -416,14 +420,14 @@ class SharedPinRendererManager {
     if (!(activePopup instanceof HTMLDivElement)) {
       return false
     }
-    if (!activePopup.classList.contains('mk-comment-pin-popup')) {
+    if (activePopup.getAttribute('data-mockkit-popup-kind') !== 'comment') {
       return false
     }
-    const activeElement = document.activeElement
+    const activeElement = getDeepActiveElement()
     if (!(activeElement instanceof HTMLTextAreaElement)) {
       return false
     }
-    if (!activePopup.contains(activeElement)) {
+    if (!isNodeInsideHost(activeElement, activePopup)) {
       return false
     }
     return (
