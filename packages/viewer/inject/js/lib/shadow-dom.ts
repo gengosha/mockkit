@@ -1,8 +1,9 @@
 import bootstrapIconsCss from 'bootstrap-icons/font/bootstrap-icons.css?inline'
+import tailwindPreflightCss from 'tailwindcss/preflight.css?inline'
 import injectUiCss from '../../css/index.sass?inline'
 
 const SHADOW_STYLE_MARKER_ATTR = 'data-mk-shadow-style'
-const MOCKKIT_SHADOW_CSS_TEXT = `${injectUiCss}\n${bootstrapIconsCss}`
+const MOCKKIT_SHADOW_CSS_TEXT = `${tailwindPreflightCss}\n${injectUiCss}\n${bootstrapIconsCss}`
 
 let sharedMockkitStyleSheet: CSSStyleSheet | null = null
 
