@@ -22,11 +22,11 @@
           ></i>
         </div>
         <div class="flex items-center gap-1">
-          <ActionMenu
+          <!-- <ActionMenu
             v-if="showSiteVersionSelect"
             :can-delete-current-version="canDeleteCurrentVersion"
             @delete-current-version="onDeleteCurrentVersion"
-          />
+          /> -->
           <SideBarCollapseButton icon-class="bi bi-layout-sidebar" @click="emit('collapse')" />
         </div>
       </div>
