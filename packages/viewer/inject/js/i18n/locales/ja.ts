@@ -36,14 +36,14 @@ export const jaLocaleMessages = {
   },
   note: {
     meta: {
-      developer: '開発者メモ',
+      developer: '開発者ノート',
       validationRules: 'バリデーションルール',
     },
     summary: {
       validationWithField: 'バリデーション: {{field}}',
       validation: 'バリデーション',
       data: 'データメモ',
-      developer: '開発者メモ',
+      developer: '開発者ノート',
     },
     constraint: {
       required: '必須',

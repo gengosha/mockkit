@@ -28,8 +28,8 @@ const ja = {
     noComments: '表示するコメントがありません',
     noDevNotes: '表示する開発者ノートがありません',
     resolved: '解決',
-    showResolvedComments: '完了済みを表示',
-    showPastVersionComments: '過去バージョンを表示',
+    showResolvedComments: '解決済みコメントを表示',
+    showPastVersionComments: '過去のコメントを表示',
   },
   actionToolBar: {
     zoom: '拡大率',
