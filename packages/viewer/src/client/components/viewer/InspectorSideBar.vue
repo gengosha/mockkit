@@ -5,7 +5,11 @@
     </div>
     <div class="mt-4 space-y-4">
       <PageInfoPane :original-path="originalPath" />
-      <CommentPane :comments="comments" @comment-select="emit('comment-select', $event)" />
+      <CommentPane
+        v-if="canUseCommentFunctionality"
+        :comments="comments"
+        @comment-select="emit('comment-select', $event)"
+      />
       <DevNotePane :dev-notes="devNotes" @dev-note-select="emit('dev-note-select', $event)" />
     </div>
   </div>
@@ -23,6 +27,7 @@ defineProps<{
   originalPath: string
   comments: CommentPinPayload[]
   devNotes: DevNotePinPayload[]
+  canUseCommentFunctionality: boolean
 }>()
 
 const emit = defineEmits<{

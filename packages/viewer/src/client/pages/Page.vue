@@ -41,6 +41,7 @@
         :original-path="lastObservedIframeHref ?? originalPath"
         :comments="currentPathComments"
         :dev-notes="currentPathDevNotes"
+        :can-use-comment-functionality="canUseCommentFunctionality"
         @collapse="isCommentOpen = false"
         @comment-select="handleCommentTileSelect"
         @dev-note-select="handleDevNoteTileSelect"
