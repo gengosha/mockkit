@@ -38,7 +38,14 @@ export const siteAccessMiddleware = async (c: Context<AppEnv>, next: Next) => {
   const authedSupabase = createSupabaseAuthedClient(c.env, accessToken)
   const { data: userData, error: userError } = await authedSupabase.auth.getUser(accessToken)
   if (userError || !userData.user) {
-    console.log('[siteAccessMiddleware] missing_user_data', { hostname, subdomain, parsedSiteSubdomain, siteId })
+    console.log('[siteAccessMiddleware] missing_user_data', {
+      hostname,
+      subdomain,
+      parsedSiteSubdomain,
+      siteId,
+      userData,
+      userError,
+    })
     return createLoginRedirect(c)
   }
 
