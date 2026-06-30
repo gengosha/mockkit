@@ -20,11 +20,12 @@
           type="button"
           :title="t('actionToolBar.inspectMode')"
           :aria-label="t('actionToolBar.inspectMode')"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-md text-sm transition-colors"
+          :disabled="!props.canUseCommentFunctionality"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-md text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           :class="
-            props.isInspectorMode
+            isInspectorModeActive
               ? 'bg-indigo-600 text-white hover:bg-indigo-500'
-              : 'bg-mist-600 text-white hover:bg-mist-500'
+              : 'bg-mist-600 text-white hover:bg-mist-500 disabled:hover:bg-mist-600'
           "
           @click="setInspectorMode(true)"
         >
@@ -39,17 +40,19 @@
               type="button"
               :title="t('actionToolBar.noteVisibility')"
               :aria-label="t('actionToolBar.noteVisibility')"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-l-md text-sm transition-colors"
-              :class="
+              class="inline-flex h-9 w-9 items-center justify-center text-sm transition-colors"
+              :class="[
+                !props.canUseCommentFunctionality ? 'rounded-md' : 'rounded-l-md',
                 props.isNoteCommentVisible
                   ? 'bg-indigo-600 text-white hover:bg-indigo-500'
-                  : 'bg-mist-700 text-mist-300 hover:bg-mist-700'
-              "
+                  : 'bg-mist-700 text-mist-300 hover:bg-mist-700',
+              ]"
               @click="setNoteCommentVisibility(!props.isNoteCommentVisible)"
             >
               <i class="bi bi-chat-left-text text-base leading-none" aria-hidden="true"></i>
             </button>
             <PopoverButton
+              v-if="props.canUseCommentFunctionality"
               :title="t('actionToolBar.commentScope')"
               :aria-label="t('actionToolBar.commentScope')"
               :disabled="!props.isNoteCommentVisible"
@@ -220,6 +223,7 @@ const props = defineProps<{
   isPcDevice: boolean
   displayWidthPx: number
   isInspectorMode: boolean
+  canUseCommentFunctionality: boolean
   isNoteCommentVisible: boolean
   commentVisibilityScope: {
     past: boolean
@@ -243,6 +247,7 @@ const zoomOptions: ZoomOption[] = ['50', '75', '100', '125', '150', '200']
 const viewportWidthOptions = ['1024', '1280', '1440', '1600', '1920', '2880', '3840'] as const
 
 const viewportWidthOption = computed(() => String(Math.round(props.displayWidthPx)))
+const isInspectorModeActive = computed(() => props.canUseCommentFunctionality && props.isInspectorMode)
 
 function formatZoomOption(value: unknown): string {
   const rawValue = String(value ?? '')
@@ -330,6 +335,10 @@ function onVirtualDeviceChange(selectedValue: string) {
 }
 
 function setInspectorMode(enabled: boolean) {
+  if (enabled && !props.canUseCommentFunctionality) {
+    emit('inspectorModeChange', false)
+    return
+  }
   emit('inspectorModeChange', enabled)
 }
 

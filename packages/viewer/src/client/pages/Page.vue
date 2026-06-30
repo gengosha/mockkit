@@ -71,6 +71,7 @@
       :is-pc-device="isPcDevice"
       :display-width-px="currentViewportWidthPx"
       :is-inspector-mode="isInspectorMode"
+      :can-use-comment-functionality="canUseCommentFunctionality"
       :is-note-comment-visible="isNoteCommentVisible"
       :comment-visibility-scope="commentVisibilityScope"
       @virtual-device-change="handleVirtualDeviceChange"
@@ -245,6 +246,7 @@ function handleViewportResize({ width, height }: { width: number; height: number
 }
 
 const isPcDevice = computed(() => virtualDevice.value === 'pc')
+const canUseCommentFunctionality = computed(() => !!siteId.value && siteVersion.value !== null)
 const dimensionMode = computed(() => (isPcDevice.value ? 'pc' : 'sp'))
 
 const appliedScale = computed(() => {
@@ -1046,6 +1048,13 @@ watch(isCommentOpen, nextIsCommentOpen => {
 
 watch(isNoteCommentVisible, nextIsNoteCommentVisible => {
   void persistNoteCommentVisibility(nextIsNoteCommentVisible)
+})
+
+watch(canUseCommentFunctionality, nextCanUseInspectorMode => {
+  if (nextCanUseInspectorMode) {
+    return
+  }
+  handleInspectorModeChange(false)
 })
 
 // When the selected path in the explorer sidebar changes, update the URL in the address bar accordingly
