@@ -24,9 +24,10 @@ export const router = createRouter({
         const rawPathMatch = route.params.pathMatch
         const pathMatch =
           typeof rawPathMatch === 'string' ? rawPathMatch : Array.isArray(rawPathMatch) ? rawPathMatch.join('/') : ''
+        const query = route.fullPath.match(/\?[^#]*/)?.[0] ?? ''
 
         return {
-          originalPath: pathMatch ? `/${pathMatch}` : '/',
+          originalPath: `${pathMatch ? `/${pathMatch}` : '/'}${query}`,
         }
       },
     },
