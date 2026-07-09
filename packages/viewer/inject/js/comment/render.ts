@@ -56,6 +56,25 @@ function isVisibleAnchor(anchor: Element, visibilityCache: Map<Element, boolean>
       })
       return false
     }
+    // We combine computedStyle + optional checkVisibility to cover both explicit
+    // content-visibility:hidden and UA-managed skipping via content-visibility:auto.
+    if (computedStyle.contentVisibility === 'hidden') {
+      checkedElements.forEach(element => {
+        visibilityCache.set(element, false)
+      })
+      return false
+    }
+    const checkVisibilityFn: ((options?: { contentVisibilityAuto?: boolean }) => boolean) | undefined = (
+      current as Element & {
+        checkVisibility?: (options?: { contentVisibilityAuto?: boolean }) => boolean
+      }
+    ).checkVisibility
+    if (typeof checkVisibilityFn === 'function' && !checkVisibilityFn.call(current, { contentVisibilityAuto: true })) {
+      checkedElements.forEach(element => {
+        visibilityCache.set(element, false)
+      })
+      return false
+    }
 
     current = current.parentElement
   }
