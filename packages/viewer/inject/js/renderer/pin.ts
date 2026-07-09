@@ -358,7 +358,7 @@ class SharedPinRendererManager {
 
   private positionPopup(popup: HTMLDivElement, pin: HTMLDivElement, useFixedPosition: boolean): void {
     const pinRect = pin.getBoundingClientRect()
-    const popupRect = popup.getBoundingClientRect()
+    const popupRect = getPopupBounds(popup)
 
     if (useFixedPosition) {
       const minTop = POPUP_MARGIN_PX
@@ -501,6 +501,21 @@ function average(values: number[]): number {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
+}
+
+function getPopupBounds(popup: HTMLDivElement): DOMRect {
+  const fallbackRect = popup.getBoundingClientRect()
+  const popupContent = popup.shadowRoot?.firstElementChild
+  if (!(popupContent instanceof HTMLElement)) {
+    return fallbackRect
+  }
+
+  const contentRect = popupContent.getBoundingClientRect()
+  if (contentRect.width <= 0 || contentRect.height <= 0) {
+    return fallbackRect
+  }
+
+  return contentRect
 }
 
 export type SharedPinLayer = {
