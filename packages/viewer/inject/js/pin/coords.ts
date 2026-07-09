@@ -49,17 +49,13 @@ export function calculatePinCoordinates(
   const parentLeft = rect.left
   const parentRight = parentLeft + rect.width
   const parentBottom = parentTop + rect.height
-  const pinRect = pin.getBoundingClientRect()
-  const pinWidth = pinRect.width
-  const pinHeight = pinRect.height
+  const { width: pinWidth, height: pinHeight } = getPinSize(pin)
 
   let top = getVerticalCoordinate(parentTop, parentBottom, rect.height, pinHeight, position.vertical)
   let left = getHorizontalCoordinate(parentLeft, parentRight, rect.width, pinWidth, position.horizontal)
 
-  if (position.depth === 'outside') {
-    top += getOutsideVerticalOffset(pinHeight, position.vertical)
-    left += getOutsideHorizontalOffset(pinWidth, position.horizontal)
-  }
+  top += getDepthVerticalOffset(pinHeight, position.vertical, position.depth)
+  left += getDepthHorizontalOffset(pinWidth, position.horizontal, position.depth)
 
   return { top, left }
 }
@@ -100,26 +96,53 @@ function getHorizontalCoordinate(
   return parentRight - pinWidth
 }
 
-function getOutsideVerticalOffset(pinHeight: number, vertical: VerticalPosition): number {
+function getDepthVerticalOffset(pinHeight: number, vertical: VerticalPosition, depth: DepthPosition): number {
+  const depthMultiplier = getDepthMultiplier(depth)
   if (vertical === 'top') {
-    return -pinHeight
+    return -pinHeight * depthMultiplier
   }
 
   if (vertical === 'bottom') {
-    return pinHeight
+    return pinHeight * depthMultiplier
   }
 
   return 0
 }
 
-function getOutsideHorizontalOffset(pinWidth: number, horizontal: HorizontalPosition): number {
+function getDepthHorizontalOffset(pinWidth: number, horizontal: HorizontalPosition, depth: DepthPosition): number {
+  const depthMultiplier = getDepthMultiplier(depth)
   if (horizontal === 'left') {
-    return -pinWidth
+    return -pinWidth * depthMultiplier
   }
 
   if (horizontal === 'right') {
-    return pinWidth
+    return pinWidth * depthMultiplier
   }
 
   return 0
+}
+
+function getDepthMultiplier(depth: DepthPosition): number {
+  if (depth === 'inside') {
+    return 0
+  }
+  if (depth === 'boundary') {
+    return 0.5
+  }
+  return 1
+}
+
+function getPinSize(pin: HTMLElement): { width: number; height: number } {
+  const fallbackRect = pin.getBoundingClientRect()
+  const pinContent = pin.shadowRoot?.firstElementChild
+  if (!(pinContent instanceof HTMLElement)) {
+    return { width: fallbackRect.width, height: fallbackRect.height }
+  }
+
+  const contentRect = pinContent.getBoundingClientRect()
+  if (contentRect.width <= 0 || contentRect.height <= 0) {
+    return { width: fallbackRect.width, height: fallbackRect.height }
+  }
+
+  return { width: contentRect.width, height: contentRect.height }
 }
