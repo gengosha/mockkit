@@ -97,7 +97,9 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
     return false
   }
 
-  return !!target.closest('button, input, select, textarea, a, [role="button"], [data-action-bar-no-drag="true"]')
+  return !!target.closest(
+    'button, input, select, textarea, a, [role="button"], [role="combobox"], [role="listbox"], [role="option"], [data-action-bar-no-drag="true"]',
+  )
 }
 
 function isSamePosition(left: ActionBarPosition, right: ActionBarPosition): boolean {
