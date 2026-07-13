@@ -64,7 +64,9 @@
       :message="t('actionModalBar.relocateCommentMessage')"
       :show-confirm-button="false"
       :show-cancel-button="true"
+      :action-bar-position="actionBarPosition"
       @cancel="cancelCommentRelocate"
+      @action-bar-position-commit="handleActionBarPositionCommit"
     />
     <ActionToolBar
       v-else
@@ -77,6 +79,7 @@
       :can-use-comment-functionality="canUseCommentFunctionality"
       :is-note-comment-visible="isNoteCommentVisible"
       :comment-visibility-scope="commentVisibilityScope"
+      :action-bar-position="actionBarPosition"
       @virtual-device-change="handleVirtualDeviceChange"
       @zoom-option-change="handleZoomOptionChange"
       @zoom-auto-fit-request="handleZoomAutoFitRequest"
@@ -84,6 +87,7 @@
       @inspector-mode-change="handleInspectorModeChange"
       @note-comment-visibility-change="handleNoteCommentVisibilityChange"
       @comment-visibility-scope-change="handleCommentVisibilityScopeChange"
+      @action-bar-position-commit="handleActionBarPositionCommit"
     />
   </div>
 </template>
@@ -103,6 +107,7 @@ import type { CommentPinPayload } from '../../types/comment-pin-payload'
 import type { DevNotePinPayload } from '../../types/dev-note-pin-payload'
 import type { RefreshRequestMessageData } from '../../types/message'
 import type { ZoomOption } from '../../types/zoom-option'
+import type { ActionBarPosition } from '../lib/indexeddb'
 import { DEVICE_DIMENSIONS } from '../constants/device-dimensions'
 import { fillManifestDefaults, isManifest } from '../interfaces/Manifest'
 import { decodeSiteIdBase32, getSubdomain, parseSiteSubdomain } from '../../lib/subdomain'
@@ -142,11 +147,13 @@ import { resolveCommentPinColor } from '../../lib/color'
 import { parseSiteHash } from '../../lib/hash'
 import { normalizePathTrailingSlash } from '../../lib/path'
 import {
+  getActionBarPosition,
   getExplorerSideBarVisibility,
   getInspectorSideBarVisibility,
   getNoteCommentVisibility,
   getVirtualDevice,
   getVirtualDeviceStates,
+  saveActionBarPosition,
   saveExplorerSideBarVisibility,
   saveInspectorSideBarVisibility,
   saveNoteCommentVisibility,
@@ -198,6 +205,10 @@ const virtualHeight = ref<number | null>(null)
 const hasRestoredVirtualDeviceStates = ref(false)
 const zoomOption = ref<ZoomOption>('100')
 const virtualDeviceStates = ref<Record<string, { virtualWidth?: number; zoomRatio?: number }>>({})
+const actionBarPosition = ref<ActionBarPosition>({
+  xRatio: 0.5,
+  yRatio: 0.95,
+})
 
 const virtualDeviceOptions = DEVICE_DIMENSIONS.map(dimension => dimension.name)
 const deviceDimensionByName = new Map(DEVICE_DIMENSIONS.map(dimension => [dimension.name, dimension]))
@@ -1041,6 +1052,27 @@ async function persistVirtualDevice(nextVirtualDevice: string): Promise<void> {
   }
 }
 
+async function restoreActionBarPosition(): Promise<void> {
+  try {
+    actionBarPosition.value = await getActionBarPosition()
+  } catch {
+    console.warn('[mockkit:ui-state] failed to restore action bar position')
+  }
+}
+
+async function persistActionBarPosition(position: ActionBarPosition): Promise<void> {
+  try {
+    await saveActionBarPosition(position)
+  } catch {
+    console.warn('[mockkit:ui-state] failed to save action bar position')
+  }
+}
+
+function handleActionBarPositionCommit(position: ActionBarPosition): void {
+  actionBarPosition.value = position
+  void persistActionBarPosition(position)
+}
+
 watch(isExplorerOpen, nextIsExplorerOpen => {
   void persistExplorerSidebarVisibility(nextIsExplorerOpen)
 })
@@ -1083,6 +1115,7 @@ onMounted(async () => {
   await restoreExplorerSidebarVisibility()
   await restoreCommentSidebarVisibility()
   await restoreNoteCommentVisibility()
+  await restoreActionBarPosition()
   await restoreVirtualDevice()
   await restoreVirtualDeviceStates()
 

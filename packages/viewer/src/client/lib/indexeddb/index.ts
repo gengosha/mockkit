@@ -1,5 +1,5 @@
 import { ViewerDatabase } from './ViewerDatabase'
-import type { UiState, UiStateRecord, VirtualDeviceState } from './types'
+import type { ActionBarPosition, UiState, UiStateRecord, VirtualDeviceState } from './types'
 import { UI_STATE_KEY } from './types'
 
 const defaultUiState: UiState = {
@@ -8,6 +8,10 @@ const defaultUiState: UiState = {
   isNoteCommentVisible: true,
   virtualDevice: 'pc',
   virtualDeviceStates: {},
+  actionBarPosition: {
+    xRatio: 0.5,
+    yRatio: 0.95,
+  },
 }
 
 let viewerDatabase: ViewerDatabase | null = null
@@ -29,6 +33,8 @@ function toUiState(record: UiStateRecord | undefined): UiState {
   const virtualDeviceStates =
     record.virtualDeviceStates && typeof record.virtualDeviceStates === 'object' ? record.virtualDeviceStates : {}
 
+  const actionBarPosition = toActionBarPosition(record.actionBarPosition)
+
   return {
     isExplorerSideBarVisible:
       typeof record.isExplorerSideBarVisible === 'boolean'
@@ -44,6 +50,32 @@ function toUiState(record: UiStateRecord | undefined): UiState {
         : defaultUiState.isNoteCommentVisible,
     virtualDevice: typeof record.virtualDevice === 'string' ? record.virtualDevice : defaultUiState.virtualDevice,
     virtualDeviceStates,
+    actionBarPosition,
+  }
+}
+
+function normalizeRatio(value: number, fallback: number): number {
+  if (!Number.isFinite(value)) {
+    return fallback
+  }
+
+  return Math.max(Math.min(value, 1), 0)
+}
+
+function toActionBarPosition(position: UiStateRecord['actionBarPosition'] | undefined): ActionBarPosition {
+  if (!position || typeof position !== 'object') {
+    return defaultUiState.actionBarPosition
+  }
+
+  return {
+    xRatio:
+      typeof position.xRatio === 'number'
+        ? normalizeRatio(position.xRatio, defaultUiState.actionBarPosition.xRatio)
+        : defaultUiState.actionBarPosition.xRatio,
+    yRatio:
+      typeof position.yRatio === 'number'
+        ? normalizeRatio(position.yRatio, defaultUiState.actionBarPosition.yRatio)
+        : defaultUiState.actionBarPosition.yRatio,
   }
 }
 
@@ -66,6 +98,7 @@ async function persistUiState(uiState: UiState, key = UI_STATE_KEY): Promise<voi
     isNoteCommentVisible: uiState.isNoteCommentVisible,
     virtualDevice: uiState.virtualDevice,
     virtualDeviceStates: uiState.virtualDeviceStates,
+    actionBarPosition: uiState.actionBarPosition,
   })
 }
 
@@ -167,4 +200,19 @@ export async function saveVirtualDevice(virtualDevice: string, key = UI_STATE_KE
   }))
 }
 
-export type { UiState } from './types'
+export async function getActionBarPosition(key = UI_STATE_KEY): Promise<ActionBarPosition> {
+  const uiState = await getUiState(key)
+  return uiState.actionBarPosition
+}
+
+export async function saveActionBarPosition(actionBarPosition: ActionBarPosition, key = UI_STATE_KEY): Promise<void> {
+  await enqueueUiStateWrite(key, currentUiState => ({
+    ...currentUiState,
+    actionBarPosition: {
+      xRatio: normalizeRatio(actionBarPosition.xRatio, currentUiState.actionBarPosition.xRatio),
+      yRatio: normalizeRatio(actionBarPosition.yRatio, currentUiState.actionBarPosition.yRatio),
+    },
+  }))
+}
+
+export type { ActionBarPosition, UiState } from './types'

@@ -1,5 +1,9 @@
 <template>
-  <ActionBar>
+  <ActionBar
+    :x-ratio="props.actionBarPosition.xRatio"
+    :y-ratio="props.actionBarPosition.yRatio"
+    @position-commit="handleActionBarPositionCommit"
+  >
     <div class="flex h-full items-center justify-between gap-3 pl-2">
       <p class="truncate text-sm text-mist-100">{{ message }}</p>
       <div class="flex items-center gap-2">
@@ -36,6 +40,10 @@ const props = withDefaults(
     confirmButtonLabel?: string
     showCancelButton?: boolean
     cancelButtonLabel?: string
+    actionBarPosition: {
+      xRatio: number
+      yRatio: number
+    }
   }>(),
   {
     showConfirmButton: true,
@@ -43,13 +51,18 @@ const props = withDefaults(
   },
 )
 
-defineEmits<{
-  confirm: []
-  cancel: []
-}>()
-
 const { t } = useI18n()
 
 const confirmButtonLabelText = computed(() => props.confirmButtonLabel ?? t('actionModalBar.confirm'))
 const cancelButtonLabelText = computed(() => props.cancelButtonLabel ?? t('actionModalBar.cancel'))
+
+const emit = defineEmits<{
+  confirm: []
+  cancel: []
+  actionBarPositionCommit: [position: { xRatio: number; yRatio: number }]
+}>()
+
+function handleActionBarPositionCommit(position: { xRatio: number; yRatio: number }) {
+  emit('actionBarPositionCommit', position)
+}
 </script>
