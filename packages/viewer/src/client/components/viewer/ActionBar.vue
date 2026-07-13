@@ -36,6 +36,7 @@ const localPosition = ref<ActionBarPosition>({
   yRatio: clampRatio(props.yRatio),
 })
 let activePointerId: number | null = null
+let dragOffsetPx: { x: number; y: number } | null = null
 
 const containerStyle = computed(() => ({
   left: `${localPosition.value.xRatio * 100}%`,
@@ -123,7 +124,15 @@ function handlePointerDown(event: PointerEvent): void {
     return
   }
 
+  const rect = element.getBoundingClientRect()
+  const centerX = rect.left + rect.width / 2
+  const centerY = rect.top + rect.height / 2
+
   activePointerId = event.pointerId
+  dragOffsetPx = {
+    x: event.clientX - centerX,
+    y: event.clientY - centerY,
+  }
   isDragging.value = true
   element.setPointerCapture(event.pointerId)
   event.preventDefault()
@@ -136,9 +145,11 @@ function handlePointerMove(event: PointerEvent): void {
 
   const viewportWidth = Math.max(window.innerWidth, 1)
   const viewportHeight = Math.max(window.innerHeight, 1)
+  const offsetX = dragOffsetPx?.x ?? 0
+  const offsetY = dragOffsetPx?.y ?? 0
   localPosition.value = clampPosition({
-    xRatio: event.clientX / viewportWidth,
-    yRatio: event.clientY / viewportHeight,
+    xRatio: (event.clientX - offsetX) / viewportWidth,
+    yRatio: (event.clientY - offsetY) / viewportHeight,
   })
 }
 
@@ -156,6 +167,7 @@ function finishDragging(event: PointerEvent): void {
     element.releasePointerCapture(event.pointerId)
   }
   activePointerId = null
+  dragOffsetPx = null
   isDragging.value = false
   commitIfChanged(previousPosition)
 }
@@ -182,5 +194,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointerup', finishDragging)
   window.removeEventListener('pointercancel', finishDragging)
   window.removeEventListener('resize', handleResize)
+  dragOffsetPx = null
 })
 </script>

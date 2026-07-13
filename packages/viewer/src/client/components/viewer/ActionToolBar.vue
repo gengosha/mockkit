@@ -1,5 +1,9 @@
 <template>
-  <ActionBar>
+  <ActionBar
+    :x-ratio="props.actionBarPosition.xRatio"
+    :y-ratio="props.actionBarPosition.yRatio"
+    @position-commit="handleActionBarPositionCommit"
+  >
     <div class="flex h-full items-center justify-between gap-4">
       <div class="flex items-center gap-1">
         <button
@@ -229,6 +233,10 @@ const props = defineProps<{
     past: boolean
     resolved: boolean
   }
+  actionBarPosition: {
+    xRatio: number
+    yRatio: number
+  }
 }>()
 
 const emit = defineEmits<{
@@ -239,6 +247,7 @@ const emit = defineEmits<{
   inspectorModeChange: [enabled: boolean]
   noteCommentVisibilityChange: [visible: boolean]
   commentVisibilityScopeChange: [scope: { past: boolean; resolved: boolean }]
+  actionBarPositionCommit: [position: { xRatio: number; yRatio: number }]
 }>()
 
 const { t } = useI18n()
@@ -362,5 +371,9 @@ function toggleResolvedVisibility() {
     ...props.commentVisibilityScope,
     resolved: !props.commentVisibilityScope.resolved,
   })
+}
+
+function handleActionBarPositionCommit(position: { xRatio: number; yRatio: number }) {
+  emit('actionBarPositionCommit', position)
 }
 </script>
