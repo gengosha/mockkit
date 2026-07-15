@@ -1,15 +1,11 @@
 <template>
   <ul>
-    <li
-      v-for="(item, index) in items"
-      :key="`${nodeKeyPrefix}${index}:${item.type}:${item.name}`"
-      :class="{ 'mb-2': item.type === 'group' }"
-    >
+    <li v-for="(item, index) in items" :key="`${nodeKeyPrefix}${index}:${item.type}:${item.name}`">
       <template v-if="item.type === 'group'">
         <div class="group relative">
           <button
             type="button"
-            class="flex w-full min-w-0 items-center text-left font-bold group-focus-within:pr-10 group-hover:pr-10 group-hover:text-mist-200"
+            class="flex w-full min-w-0 items-center px-2 py-1 text-left font-bold group-focus-within:pr-10 group-hover:pr-10 group-hover:text-mist-200"
             @click="toggleGroup(index)"
           >
             <span class="inline-flex h-3 w-3 items-center justify-center">
