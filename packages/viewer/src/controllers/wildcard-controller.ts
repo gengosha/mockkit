@@ -1,6 +1,7 @@
 import * as base32 from 'hi-base32'
 import type { Context } from 'hono'
 import { proxy } from 'hono/proxy'
+import { buildObjectKeyCandidates } from '../lib/object-key'
 import { B32_SUBDOMAIN_PREFIX, decodeSiteIdBase32, getSubdomain, parseSiteSubdomain } from '../lib/subdomain'
 import { createSupabaseAuthedClient } from '../lib/supabase'
 import type { AppEnv } from '../types/app-env'
@@ -158,15 +159,21 @@ async function resolveRequestTarget(c: Context<AppEnv>, targetUrl: URL): Promise
   }
 
   const prefix = `organizations/${siteOrganizationId}/sites/${siteId}/versions/${resolvedVersion}/`
-  const key = buildObjectKey(prefix, targetUrl.pathname)
-  const object = await c.env.SITE_UPLOADS_BUCKET.get(key)
+  const keys = buildObjectKeyCandidates(prefix, targetUrl.pathname)
+  let object: Awaited<ReturnType<AppEnv['Bindings']['SITE_UPLOADS_BUCKET']['get']>> = null
+  for (const candidateKey of keys) {
+    object = await c.env.SITE_UPLOADS_BUCKET.get(candidateKey)
+    if (object) {
+      break
+    }
+  }
   if (!object) {
     console.warn('[wildcard] r2_object_not_found', {
       ...requestContext,
       siteId,
       requestedVersion: parsedSiteSubdomain.siteVersion,
       resolvedVersion,
-      key,
+      keys,
     })
     return { type: 'not_found' }
   }
@@ -176,7 +183,7 @@ async function resolveRequestTarget(c: Context<AppEnv>, targetUrl: URL): Promise
   //   siteId,
   //   requestedVersion: parsedSiteSubdomain.siteVersion,
   //   resolvedVersion,
-  //   key,
+  //   keys,
   // })
 
   const headers = new Headers()
@@ -220,12 +227,6 @@ async function resolveSiteVersion(
     .maybeSingle()
 
   return error || !data ? null : data.version
-}
-
-function buildObjectKey(prefix: string, pathname: string): string {
-  const relativePath = pathname.replace(/^\/+/, '')
-  const normalizedPath = relativePath === '' || relativePath.endsWith('/') ? `${relativePath}index.html` : relativePath
-  return `${prefix}${normalizedPath}`
 }
 
 /**
