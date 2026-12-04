@@ -15,7 +15,8 @@ Laravel で作ったサイトを、静的なモックアップとして MockKit 
 | 項目                 | 決定                                                                                                                   |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | 方式                 | Laravel 用の Composer パッケージで静的ファイルに書き出し、今の `mockkit generate` / `mockkit publish` の流れで公開する |
-| パッケージ名         | `mockkit/laravel`（Packagist の vendor 名が取れるかは要確認）                                                          |
+| パッケージ名         | `mockkit/laravel`（2026-12-04 時点で Packagist の vendor 名 `mockkit` は未使用）                                       |
+| リポジトリ           | 別リポジトリ [`gengosha/mockkit-laravel`](https://github.com/gengosha/mockkit-laravel)（公開）で開発・配布する         |
 | コマンド名           | `mockkit:*`（`mockkit:install`、`mockkit:export`）                                                                     |
 | 対応バージョン       | **Laravel 8 以上**（PHP 7.3 以上）                                                                                     |
 | 状態のバリエーション | 初期版に含める                                                                                                         |
@@ -43,12 +44,51 @@ npx @mockkit/cli publish              # build.distDir をアップロードす�
 
 ## 4. リポジトリ構成と配布
 
-- 開発はこのモノレポの `packages/laravel/` で行う。`mockkit.json` のスキーマや開発者ノートの属性など、npm パッケージとの互換性を 1 つの PR でまとめて変更できるようにするため。
-- Packagist は `composer.json` がリポジトリの直下にあることを前提にしている。そこで、`packages/laravel/` を読み取り専用のリポジトリ（例: `gengosha/mockkit-laravel`）へ subtree split して配布する（**要決定**。別案は、最初から別リポジトリで開発すること）。
-- `pnpm-workspace.yaml` は `packages/*` を対象にしている。`packages/laravel/` には `package.json` を置かないので、pnpm のワークスペースには含まれない。
+### 4.1 決定（2026-12-04）
+
+`mockkit/laravel` は、このモノレポには入れず、別リポジトリ [`gengosha/mockkit-laravel`](https://github.com/gengosha/mockkit-laravel)（公開）で開発・配布する。
+
+検討した案:
+
+| 観点                     | モノレポ（`packages/laravel/`）+ 切り出し                                                                 | 別リポジトリ（採用）       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Packagist への登録       | 公開用のリポジトリが別に要る。GitHub Actions で切り出して push する仕組みと、そのための書き込み権限が必要 | そのまま登録できる         |
+| リリース                 | npm は changesets、PHP は Git のタグ。1 つのリポジトリにタグの付け方が 2 種類混ざる                       | Git のタグだけで済む       |
+| CI                       | Node のジョブと、PHP × Laravel のマトリクス（約 10 ジョブ）が混ざる                                       | それぞれ独立して回せる     |
+| Issue / PR               | 公開用のリポジトリに誤って来る PR を自動で閉じる仕組みが要る                                              | 1 か所で済む               |
+| CLI・Viewer と同時の変更 | 1 つの PR でまとめて変更できる                                                                            | 2 つのリポジトリにまたがる |
+
+モノレポの利点は「同時に変更できること」だけである。一方、パッケージと MockKit 本体のつながりは少なく、次の約束事を介したものに限られる。そのため、切り出しの仕組みを持つ手間の方が大きいと判断した。
+
+### 4.2 リポジトリ間の約束事
+
+| 約束事                                                                     | 定義している側                       | 使う側                                            |
+| -------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------- |
+| `mockkit.json` のスキーマ（`sitemap`、`build`）                            | `gengosha/mockkit`（`@mockkit/cli`） | `mockkit-laravel` が読む                          |
+| `generateCommand` の既定値 `php artisan mockkit:export` と、その終了コード | `mockkit-laravel`                    | `@mockkit/cli` が実行する                         |
+| 状態のパス規則 `{path}/__state/{name}/`                                    | `mockkit-laravel`                    | Viewer は知る必要がない（通常のページとして扱う） |
+| 開発者ノートの要素・属性（`<mk-note>`、`data-mk-*`）                       | `gengosha/mockkit`（Viewer）         | `mockkit-laravel` の Blade コンポーネント（任意） |
+
+運用のルール:
+
+- 上の約束事を変える PR は、もう一方のリポジトリに対応する issue を立て、相互に参照する。
+- `mockkit-laravel` の CI では、公開されている `@mockkit/cli` を使って `mockkit generate` を通しで実行し、`mockkit.json` の読み込みが壊れていないことを確かめる。
+
+### 4.3 配布とリリース
+
+- **Packagist：** `gengosha/mockkit-laravel` を `mockkit/laravel` として登録する。vendor 名 `mockkit` は 2026-12-04 時点で未使用だった。予約の仕組みはなく、最初に登録したアカウントが vendor 名を持つので、中身が最小限の段階で早めに登録する。
+- **バージョン：** `mockkit-laravel` は Git のタグ（`v0.1.0` など）で SemVer に従う。`@mockkit/cli` と `@mockkit/viewer` は今のまま changesets で管理する。
+- **作業の分担：**
+
+  | リポジトリ                 | 作業                                                    |
+  | -------------------------- | ------------------------------------------------------- |
+  | `gengosha/mockkit`         | この計画書、Viewer の変更（7）、CLI の変更（6）         |
+  | `gengosha/mockkit-laravel` | パッケージ本体（5）、PHP の CI マトリクス、通しのテスト |
+
+### 4.4 `mockkit-laravel` のディレクトリ構成
 
 ```text
-packages/laravel/
+mockkit-laravel/
 ├── composer.json
 ├── config/mockkit.php
 ├── src/
@@ -398,12 +438,12 @@ return [
 | 2. パッケージの基本     | `mockkit:install`、`mockkit:export`（ページ、アセット、ログイン状態、副作用の遮断）、CI のマトリクス                                      | Laravel 8〜12 で fixture のアプリを書き出せる  |
 | 3. 状態のバリエーション | `query` / `session` / `submit` / `callback`、sitemap との突き合わせ                                                                       | fixture の入力エラー画面と完了画面を書き出せる |
 | 4. CLI                  | 6 の変更                                                                                                                                  | `init` → `generate` → `publish` が通る         |
-| 5. 仕上げ               | ドキュメント、Packagist への配布（split）、npm のリリース                                                                                 | 実際の Laravel プロジェクトで公開できる        |
+| 5. 仕上げ               | ドキュメント、Packagist への登録とタグ付け、npm のリリース                                                                                | 実際の Laravel プロジェクトで公開できる        |
 | 任意                    | `follow_links`、Blade コンポーネント                                                                                                      | —                                              |
 
 ## 10. テスト方針
 
-- **PHP**：PHPUnit と orchestra/testbench を使い、5.1 のマトリクスで実行する。fixture のルートとビューを用意して、次を確かめる。
+- **PHP**（`mockkit-laravel`）：PHPUnit と orchestra/testbench を使い、5.1 のマトリクスで実行する。fixture のルートとビューを用意して、次を確かめる。
   - 出力されるファイルの構成
   - 相対化の結果
   - ログイン状態と状態バリエーション
@@ -411,11 +451,13 @@ return [
   - 描画に失敗したときの終了コード
 - **CLI**：既存の vitest に、検出器の単体テストと `init` の e2e テストを追加する。
 - **Viewer**：フォールバックの順序のテストを追加する（テストの仕組みがなければ、最小限のものを用意する）。
+- **リポジトリ間**（`mockkit-laravel` の CI）：公開されている `@mockkit/cli` で `mockkit generate` を実行し、`dist` の中身を確かめる（4.2 を参照）。
 - **通し**：サンプルの Laravel アプリで `generate` → `publish`（staging）→ Viewer での表示を手で確認する。
 
 ## 11. 要決定事項
 
-- [ ] 配布の方法（モノレポから subtree split するか、別リポジトリにするか）と、Packagist の vendor 名 `mockkit` が取れるか
+- [x] 配布の方法 → 別リポジトリ `gengosha/mockkit-laravel` で開発・配布する（2026-12-04 決定。4 を参照）
+- [x] Packagist の vendor 名 `mockkit` が取れるか → 2026-12-04 時点で未使用。早めに登録する（4.3 を参照）
 - [ ] 出力先の既定値（`.mockkit/dist` でよいか）
 - [ ] 状態のパスの区切り `__state` と、それを設定で変えられるようにするか
 - [ ] `fake.http` の既定値
