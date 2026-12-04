@@ -175,7 +175,12 @@ Laravel のバージョンによる違い:
 
 ### 5.3 設定ファイル（`config/mockkit.php`）
 
-PHP 7.3 でも動くように、クロージャは `function () {}` の形で書く。
+**設定ファイルにはクロージャを書かない（2026-12-04、Phase 2 の実装時に変更）。** `config/mockkit.php` はアプリの `config/` に置かれる。そこにクロージャがあると設定をシリアライズできず、`php artisan config:cache` が失敗する。本番のデプロイで config:cache を使うアプリを壊してしまうので、次のようにシリアライズできる形で書く。
+
+- ユーザーなどの値：ID（`1`）、`[クラス::class, 'メソッド']`、`'クラス@メソッド'`、`__invoke` を持つクラス名。コンテナを通して呼ぶので、依存は注入される。
+- クロージャも動くが、上記の理由で推奨しない（README と設定ファイルのコメントに明記する）。
+
+最新の設定ファイルは `gengosha/mockkit-laravel` の `config/mockkit.php` を正とする。以下は計画時の案。
 
 ```php
 <?php
@@ -225,13 +230,14 @@ return [
     'auth' => [
         'guard' => null, // null は既定の guard
         'user' => null,
-        // 'user' => function () { return App\Models\User::query()->firstOrFail(); },
+        // 'user' => 1,
+        // 'user' => [App\MockKit\Users::class, 'demo'],
     ],
 
     // ページごとの上書き。キーは sitemap のパス
     'pages' => [
         // '/mypage' => [
-        //     'auth' => ['user' => function () { return App\Models\User::find(1); }],
+        //     'auth' => ['user' => 2],
         // ],
         // '/login' => ['auth' => ['user' => null]],
     ],
@@ -346,7 +352,7 @@ return [
 | `query`    | クエリ文字列を付けて描画する                                                                                                                                        | ページング、検索結果、タブの切り替え   |
 | `session`  | 描画の前にセッションへ `errors`（ViewErrorBag）、`old`（`_old_input`）、任意のフラッシュデータを入れ、`Store::save()` を呼ぶ。テストの `withSession()` と同じ仕組み | 入力エラー、`session('status')` の表示 |
 | `submit`   | 実際にリクエスト（POST など）を送り、リダイレクトをたどった最終ページを描画する。実際のバリデーションルールを通るので、ルールとずれない                             | 入力エラー、完了画面                   |
-| `callback` | `function (Request $request, Application $app) { ... }` で、リクエストやアプリの状態を自由に変える                                                                  | ほかの方法で作れない状態               |
+| `callback` | `[クラス::class, 'メソッド']` などで指定した処理で、リクエストやアプリの状態を自由に変える                                                                          | ほかの方法で作れない状態               |
 
 **`submit` の注意点**
 
@@ -356,7 +362,7 @@ return [
 
 ### 5.6 ログイン状態
 
-- `auth.user` が返したユーザーを、テストの `actingAs()` と同じ方法で設定する。具体的には `app('auth')->guard($guard)->setUser($user)` と `app('auth')->shouldUse($guard)` を呼ぶ。
+- `auth.user` で指定したユーザー（ID、または呼び出し可能な指定。5.3 を参照）を、テストの `actingAs()` と同じ方法で設定する。具体的には `app('auth')->guard($guard)->setUser($user)` と `app('auth')->shouldUse($guard)` を呼ぶ。
 - `pages.{path}.auth` と `states.{path}.{name}.auth` で、ページや状態ごとに上書きできる。`user => null` を明示すると未ログインになる。
 - 対象ごとにログイン状態をリセットし、前の対象の状態が次に残らないようにする。
 
