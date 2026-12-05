@@ -62,13 +62,14 @@ npx @mockkit/cli publish              # build.distDir をアップロードす�
 
 ### 4.2 リポジトリ間の約束事
 
-| 約束事                                                                     | 定義している側                       | 使う側                                            |
-| -------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------- |
-| `mockkit.json` のスキーマ（`sitemap`、`build`）                            | `gengosha/mockkit`（`@mockkit/cli`） | `mockkit-laravel` が読む                          |
-| `generateCommand` の既定値 `php artisan mockkit:export` と、その終了コード | `mockkit-laravel`                    | `@mockkit/cli` が実行する                         |
-| 状態のパス規則 `{path}/__state/{name}/`                                    | `mockkit-laravel`                    | Viewer は知る必要がない（通常のページとして扱う） |
-| 開発者ノートの要素・属性（`<mk-note>`、`data-mk-*`）                       | `gengosha/mockkit`（Viewer）         | `mockkit-laravel` の Blade コンポーネント（任意） |
-| 出力先の目印のファイル `.mockkit-export`（出力先の直下）                   | `mockkit-laravel`                    | `@mockkit/cli` の `publish` がアップロードしない  |
+| 約束事                                                                     | 定義している側                          | 使う側                                               |
+| -------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------- |
+| `mockkit.json` のスキーマ（`sitemap`、`build`）                            | `gengosha/mockkit`（`@mockkit/cli`）    | `mockkit-laravel` が読む                             |
+| `generateCommand` の既定値 `php artisan mockkit:export` と、その終了コード | `mockkit-laravel`                       | `@mockkit/cli` が実行する                            |
+| 状態のパス規則 `{path}/__state/{name}/`                                    | `mockkit-laravel`                       | Viewer は知る必要がない（通常のページとして扱う）    |
+| 開発者ノートの要素・属性（`<mk-note>`、`data-mk-*`）                       | `gengosha/mockkit`（Viewer）            | `mockkit-laravel` の Blade コンポーネント（任意）    |
+| 出力先の目印のファイル `.mockkit-export`（出力先の直下）                   | `mockkit-laravel`                       | `@mockkit/cli` の `publish` がアップロードしない     |
+| 開発時のヘッダー `X-MockKit-Origin`（Viewer の origin）                    | `gengosha/mockkit`（Viewer のプロキシ） | `mockkit-laravel` のミドルウェア（`local` 環境のみ） |
 
 運用のルール:
 
@@ -431,7 +432,7 @@ return [
 - Laravel が生成するリンクはルート相対か絶対 URL なので、末尾のスラッシュの有無で相対リンクの解決先が変わる問題は起きない。
 - R2 への問い合わせが増えるのは、最初のキーが見つからなかったときだけ。
 - Laravel 以外の静的サイトジェネレーター（11ty など）にも効く。
-- 開発時（プロキシ）の動作は変わらない。
+- 開発時（プロキシ）の動作は、このフォールバックでは変わらない。プロキシには、Phase 4 で `X-MockKit-Origin` ヘッダーと `Referer` の扱いを別途追加した（16 を参照）。
 
 ## 8. `mockkit-service` について
 
@@ -641,7 +642,7 @@ Viewer の開発用プロキシは、上流に送るリクエストの `Host` �
 
 書き出した静的サイト（`publish` した後）では、`mockkit:export` が URL をルート相対にするので、この問題は起きない。影響があるのは開発時だけ。
 
-対応の案（未着手・要決定）：
+対応の案（2026-12-05 に A に決定。下の「対応」を参照）：
 
 - **A（おすすめ）**：Viewer のプロキシが、上流へのリクエストに Viewer 自身の origin を独自のヘッダー（例：`X-MockKit-Origin`）で付ける。`mockkit/laravel` は、`local` 環境でそのヘッダーがあるときだけ、`URL::forceRootUrl()` でその origin を使うミドルウェアを登録する。
   - 書き出しと同じ仕組みなので、リンク・リダイレクト・アセット・JSON の中の URL がすべて Viewer を指す。
@@ -649,3 +650,21 @@ Viewer の開発用プロキシは、上流に送るリクエストの `Host` �
 - **B**：Viewer のプロキシが、HTML のレスポンスと `Location` ヘッダーの中の上流の origin を取り除く。
   - Viewer だけで済む。
   - JavaScript が組み立てる URL などは直らない。レスポンスの本文を書き換えるので、ほかのエンジンへの影響も確かめる必要がある。
+
+**対応（案 A、2026-12-05）**
+
+- **Viewer**（`src/lib/proxy-headers.ts`）
+  - 上流へのリクエストに、ブラウザから見た Viewer の origin を `X-MockKit-Origin` ヘッダーで付ける。クライアントが同じヘッダーを送ってきても上書きする。
+  - `Referer` の扱いを変えた。これまでは、常にリクエストした URL そのものを入れていた。サイトのページからのリクエストでは、元の `Referer` のパスとクエリを保ったまま、上流の origin に移して渡す。それ以外（Viewer 自身の `/~` のページ、ほかの origin、`Referer` なし）は、これまでどおりリクエストした URL を入れる。こうしないと、Laravel の `back()`（入力エラー時のリダイレクト）が、送信先の URL に戻ってしまう。
+  - 単体テストを追加し、changeset（patch）を足した。
+- **mockkit/laravel**（`UseViewerOrigin` ミドルウェア）
+  - `local` 環境でだけ、グローバルミドルウェアの先頭に登録する。
+  - ヘッダーの値が http(s) の origin だけ（パス、クエリ、ユーザー情報を含まない）のときに限って使う。
+  - リクエストの Host、ポート、スキームをその origin に書き換え、`Referer` と `Origin` の上流の部分も Viewer に移す。こうすると、リクエストから作られるもの（`url()`、`route()`、`asset()`、リダイレクト、`back()`、`fullUrl()`）がすべて Viewer を指す。
+  - `URL::forceRootUrl()` は使わない。そのため、Octane のように同じプロセスで次のリクエストを処理しても、状態が残らない。
+  - `mockkit.dev.viewer_origin` で無効にできる。
+- **確かめたこと**
+  - パッケージのテストは 71 件。Laravel 13（PHP 8.3）と Laravel 8（PHP 7.3）で通過した。
+  - 実際の Laravel 13 アプリを `php artisan serve` で動かし、新しい Viewer と同じヘッダーを curl で送った。リンク、アセット、リダイレクト、フォーム送信の入力エラー（CSRF の検証あり）からの `back()` が、すべて Viewer の origin を指した。ヘッダーがないときは、これまでと変わらなかった。
+  - `mockkit:export` の出力にも影響しないことを確かめた。
+  - Viewer そのものを起動しての確認（`mockkit dev`）は、この環境ではしていない（ビルドと wrangler の起動が必要なため）。

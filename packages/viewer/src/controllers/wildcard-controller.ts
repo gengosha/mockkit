@@ -2,12 +2,14 @@ import * as base32 from 'hi-base32'
 import type { Context } from 'hono'
 import { proxy } from 'hono/proxy'
 import { buildObjectKeyCandidates } from '../lib/object-key'
+import { applyProxyTargetHeaders } from '../lib/proxy-headers'
 import { B32_SUBDOMAIN_PREFIX, decodeSiteIdBase32, getSubdomain, parseSiteSubdomain } from '../lib/subdomain'
 import { createSupabaseAuthedClient } from '../lib/supabase'
 import type { AppEnv } from '../types/app-env'
 
 export const wildcardController = async (c: Context<AppEnv>) => {
   const targetUrl = new URL(c.req.url)
+  const viewerOrigin = targetUrl.origin
   const resolveResult = await resolveRequestTarget(c, targetUrl)
 
   if (resolveResult.type === 'upstream') {
@@ -15,6 +17,7 @@ export const wildcardController = async (c: Context<AppEnv>) => {
     targetUrl.hostname = resolveResult.url.hostname
     targetUrl.port = resolveResult.url.port
 
+    const originalReferer = c.req.raw.headers.get('referer')
     const proxyHeaders = new Headers(c.req.raw.headers)
     const proxyRequestInit: RequestInit = {
       method: c.req.raw.method,
@@ -29,7 +32,7 @@ export const wildcardController = async (c: Context<AppEnv>) => {
 
     let lastError: unknown
     for (const [index, proxyTargetUrl] of proxyTargetUrls.entries()) {
-      applyProxyTargetHeaders(proxyHeaders, proxyTargetUrl)
+      applyProxyTargetHeaders(proxyHeaders, proxyTargetUrl, viewerOrigin, originalReferer)
       if (index > 0) {
         console.info('[wildcard] proxy_attempt_failed_retrying_with_loopback_fallback', {
           original: targetUrl.toString(),
@@ -250,12 +253,6 @@ function buildLoopbackFallbackUrls(targetUrl: URL): URL[] {
     new URL(`${targetUrl.protocol}//[::1]${portSuffix}${pathWithSearchAndHash}`),
     new URL(`${targetUrl.protocol}//127.0.0.1${portSuffix}${pathWithSearchAndHash}`),
   ]
-}
-
-function applyProxyTargetHeaders(proxyHeaders: Headers, proxyTargetUrl: URL): void {
-  proxyHeaders.set('origin', proxyTargetUrl.origin)
-  proxyHeaders.set('host', proxyTargetUrl.host)
-  proxyHeaders.set('referer', proxyTargetUrl.toString())
 }
 
 function isWebSocketUpgradeRequest(request: Request): boolean {
