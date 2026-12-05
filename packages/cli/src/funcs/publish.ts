@@ -242,6 +242,12 @@ function normalizeApiBaseUrl(apiBaseUrl: string): string {
   return apiBaseUrl.replace(/\/+$/, '')
 }
 
+/**
+ * Files at the root of the dist directory that are never uploaded. `.mockkit-export` is the marker that
+ * `php artisan mockkit:export` (mockkit/laravel) leaves to recognize its own output directory.
+ */
+const IGNORED_ROOT_FILES = new Set(['.mockkit-export'])
+
 function collectDistFiles(distPath: string): LocalFile[] {
   if (!fs.existsSync(distPath)) {
     throw new Error(`Dist path does not exist: ${distPath}`)
@@ -267,8 +273,12 @@ function walkFiles(rootPath: string, currentPath: string, files: LocalFile[]): v
       continue
     }
 
-    const stat = fs.statSync(absolutePath)
     const relativePath = path.relative(rootPath, absolutePath).split(path.sep).join('/')
+    if (IGNORED_ROOT_FILES.has(relativePath)) {
+      continue
+    }
+
+    const stat = fs.statSync(absolutePath)
     files.push({
       absolutePath,
       relativePath,

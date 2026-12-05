@@ -24,7 +24,8 @@
     "deploy": "$npm_execpath run build && wrangler deploy",
     "deploy:staging": "CLOUDFLARE_ENV=staging $npm_execpath run build && CLOUDFLARE_ENV=staging wrangler deploy --env staging",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings",
-    "prepack": "$npm_execpath run build:cli && $npm_execpath run build_for_publish"
+    "prepack": "$npm_execpath run build:cli && $npm_execpath run build_for_publish",
+    "test": "vitest run"
   },
   "license": "MIT",
   "dependencies": {
@@ -57,6 +58,7 @@
   "devDependencies": {
     "@types/lodash.defaultsdeep": "^4.6.9",
     "sass": "^1.100.0",
-    "tailwindcss": "^4.2.4"
+    "tailwindcss": "^4.2.4",
+    "vitest": "^4.1.9"
   }
 }
