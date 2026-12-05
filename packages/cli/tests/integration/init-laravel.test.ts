@@ -90,6 +90,7 @@ describe('init for a Laravel application', () => {
     })
     expect(result.description).toContain('  composer require --dev mockkit/laravel')
     expect(result.description).toContain('  php artisan mockkit:install')
+    expect(result.description.join('\n')).toContain('then run `npx @mockkit/cli generate`.')
   })
 
   it('does not ask to install mockkit/laravel when it is already required', async () => {

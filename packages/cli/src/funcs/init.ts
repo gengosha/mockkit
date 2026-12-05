@@ -57,7 +57,7 @@ function makeNextSteps(projectRoot: string, generator: Engine): string[] {
   }
   steps.push(
     '  php artisan mockkit:install',
-    '  Add the pages to export to the "sitemap" in mockkit.json, then run `mockkit generate`.',
+    '  Add the pages to export to the "sitemap" in mockkit.json, then run `npx @mockkit/cli generate`.',
   )
 
   return steps

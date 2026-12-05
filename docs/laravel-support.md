@@ -62,14 +62,14 @@ npx @mockkit/cli publish              # build.distDir をアップロードす�
 
 ### 4.2 リポジトリ間の約束事
 
-| 約束事                                                                     | 定義している側                          | 使う側                                               |
-| -------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------- |
-| `mockkit.json` のスキーマ（`sitemap`、`build`）                            | `gengosha/mockkit`（`@mockkit/cli`）    | `mockkit-laravel` が読む                             |
-| `generateCommand` の既定値 `php artisan mockkit:export` と、その終了コード | `mockkit-laravel`                       | `@mockkit/cli` が実行する                            |
-| 状態のパス規則 `{path}/__state/{name}/`                                    | `mockkit-laravel`                       | Viewer は知る必要がない（通常のページとして扱う）    |
-| 開発者ノートの要素・属性（`<mk-note>`、`data-mk-*`）                       | `gengosha/mockkit`（Viewer）            | `mockkit-laravel` の Blade コンポーネント（任意）    |
-| 出力先の目印のファイル `.mockkit-export`（出力先の直下）                   | `mockkit-laravel`                       | `@mockkit/cli` の `publish` がアップロードしない     |
-| 開発時のヘッダー `X-MockKit-Origin`（Viewer の origin）                    | `gengosha/mockkit`（Viewer のプロキシ） | `mockkit-laravel` のミドルウェア（`local` 環境のみ） |
+| 約束事                                                                     | 定義している側                          | 使う側                                                                                                                                          |
+| -------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mockkit.json` のスキーマ（`sitemap`、`build`）                            | `gengosha/mockkit`（`@mockkit/cli`）    | `mockkit-laravel` が読む                                                                                                                        |
+| `generateCommand` の既定値 `php artisan mockkit:export` と、その終了コード | `mockkit-laravel`                       | `@mockkit/cli` が実行する                                                                                                                       |
+| 状態のパス規則 `{path}/__state/{name}/`                                    | `mockkit-laravel`                       | Viewer は知る必要がない（通常のページとして扱う）                                                                                               |
+| 開発者ノートの要素・属性（`<mk-note>`、`data-mk-*`）                       | `gengosha/mockkit`（Viewer）            | `mockkit-laravel` の Blade コンポーネント（任意）                                                                                               |
+| 出力先の目印のファイル `.mockkit-export`（出力先の直下）                   | `mockkit-laravel`                       | `@mockkit/cli` の `publish` がアップロードしない                                                                                                |
+| 開発時のヘッダー `X-MockKit-Origin`（Viewer の origin）                    | `gengosha/mockkit`（Viewer のプロキシ） | `mockkit-laravel` のミドルウェア（`local` 環境のみ。origin のホストが localhost・`*.localhost`・ループバックか `dev.allowed_hosts` のときだけ） |
 
 運用のルール:
 
