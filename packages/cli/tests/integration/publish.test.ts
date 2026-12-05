@@ -117,6 +117,23 @@ describe('publish', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
+  it('does not upload the mockkit/laravel export marker', async () => {
+    const { projectRoot, distPath } = createProjectWithDist()
+    writeTextFile(path.join(distPath, '.mockkit-export'), '')
+    writeTextFile(path.join(distPath, 'about', 'index.html'), '<h1>about</h1>')
+    const fetchMock = vi.mocked(fetch)
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ siteVersionId: 'sv_1', urlIssueToken: 'token_1' }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ message: 'stop here' }), { status: 403 }))
+
+    await expect(publish(projectRoot)).rejects.toMatchObject({ __mockkitExit: true })
+
+    const body = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as { files: { path: string }[] }
+    expect(body.files.map(file => file.path).sort()).toEqual(['about/index.html', 'index.html'])
+  })
+
   it('calls error exit when requesting upload URLs fails', async () => {
     const { projectRoot } = createProjectWithDist()
     const fetchMock = vi.mocked(fetch)

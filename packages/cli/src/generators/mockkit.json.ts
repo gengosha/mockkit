@@ -1,7 +1,9 @@
+import type { Engine } from '../types/engine.js'
+
 export interface MockkitJsonOptions {
   name: string
   build: {
-    engine: 'manual' | 'nuxt'
+    engine: Engine
     devPort: number
   }
   viewer: {

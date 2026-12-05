@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { Engine } from '../types/engine.js'
 import { MockkitJson } from '../types/mockkit-json.js'
+import { LARAVEL_PACKAGE_NAME, LaravelConfigDetector } from '../utils/config-detector/laravel-config-detector.js'
 import { NuxtConfigDetector } from '../utils/config-detector/nuxt-config-detector.js'
 import { detectPackageManager } from '../utils/environment.js'
 import { exit } from '../utils/exit.js'
@@ -43,8 +44,23 @@ export async function init(projectDir = '.'): Promise<void> {
   exit({
     type: 'success',
     title: 'MockKit project initialized!',
-    description: `mockkit.json created at ${outputPath}`,
+    description: [`mockkit.json created at ${outputPath}`, ...makeNextSteps(projectRoot, result.generator)],
   })
+}
+
+function makeNextSteps(projectRoot: string, generator: Engine): string[] {
+  if (generator !== 'laravel') return []
+
+  const steps = ['', 'Next steps:']
+  if (!new LaravelConfigDetector(projectRoot).hasMockkitPackage()) {
+    steps.push(`  composer require --dev ${LARAVEL_PACKAGE_NAME}`)
+  }
+  steps.push(
+    '  php artisan mockkit:install',
+    '  Add the pages to export to the "sitemap" in mockkit.json, then run `mockkit generate`.',
+  )
+
+  return steps
 }
 
 async function confirmOverwrite(outputPath: string): Promise<void> {
@@ -70,16 +86,29 @@ async function inquire(projectRoot: string): Promise<InquireResult> {
     choices: [
       { name: 'Other (manual setup)', value: 'manual' },
       { name: 'Nuxt', value: 'nuxt' },
+      { name: 'Laravel (with the mockkit/laravel Composer package)', value: 'laravel' },
     ],
-    default: 'manual',
-  })) satisfies 'manual' | 'nuxt'
+    default: detectEngine(projectRoot),
+  })) satisfies Engine
 
   switch (generator) {
     case 'manual':
       return { projectName, generator, ...(await makeGeneratorResultForManual(projectRoot)) }
     case 'nuxt':
       return { projectName, generator, ...(await makeGeneratorResultForNuxt(projectRoot)) }
+    case 'laravel':
+      return { projectName, generator, ...(await makeGeneratorResultForLaravel(projectRoot)) }
   }
+}
+
+/**
+ * The engine preselected in the prompt: the framework found in the project, or manual.
+ */
+export function detectEngine(projectRoot: string): Engine {
+  if (new LaravelConfigDetector(projectRoot).isDetected()) return 'laravel'
+  if (new NuxtConfigDetector(projectRoot).isDetected()) return 'nuxt'
+
+  return 'manual'
 }
 
 async function inquireGeneratorResult(defaults: GeneratorPromptDefaults): Promise<GeneratorResult> {
@@ -137,6 +166,25 @@ async function makeGeneratorResultForNuxt(projectRoot: string): Promise<Generato
       type: 'error',
       title: 'init aborted',
       description: 'Could not find nuxt.config.ts or nuxt.config.js.',
+    })
+  }
+
+  return inquireGeneratorResult({
+    distDir: detector.distDir(),
+    publicDir: detector.publicDir(),
+    devPort: detector.devPort(),
+    devCommand: detector.devCommand(),
+    generateCommand: detector.generateCommand(),
+  })
+}
+
+async function makeGeneratorResultForLaravel(projectRoot: string): Promise<GeneratorResult> {
+  const detector = new LaravelConfigDetector(projectRoot)
+  if (!detector.isDetected()) {
+    exit({
+      type: 'error',
+      title: 'init aborted',
+      description: 'Could not find a Laravel application (an artisan file and laravel/framework in composer.json).',
     })
   }
 

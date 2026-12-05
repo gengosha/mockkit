@@ -1,1 +1,1 @@
-export type Engine = 'manual' | 'nuxt'
+export type Engine = 'manual' | 'nuxt' | 'laravel'

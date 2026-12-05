@@ -68,6 +68,7 @@ npx @mockkit/cli publish              # build.distDir をアップロードす�
 | `generateCommand` の既定値 `php artisan mockkit:export` と、その終了コード | `mockkit-laravel`                    | `@mockkit/cli` が実行する                         |
 | 状態のパス規則 `{path}/__state/{name}/`                                    | `mockkit-laravel`                    | Viewer は知る必要がない（通常のページとして扱う） |
 | 開発者ノートの要素・属性（`<mk-note>`、`data-mk-*`）                       | `gengosha/mockkit`（Viewer）         | `mockkit-laravel` の Blade コンポーネント（任意） |
+| 出力先の目印のファイル `.mockkit-export`（出力先の直下）                   | `mockkit-laravel`                    | `@mockkit/cli` の `publish` がアップロードしない  |
 
 運用のルール:
 
@@ -447,7 +448,7 @@ return [
 | 1. Viewer（完了）               | 7 のフォールバック                                                                                                                        | 単体で先にリリースできる                       |
 | 2. パッケージの基本（完了）     | `mockkit:install`、`mockkit:export`（ページ、アセット、ログイン状態、副作用の遮断）、CI のマトリクス                                      | Laravel 8〜13 で fixture のアプリを書き出せる  |
 | 3. 状態のバリエーション（完了） | `query` / `session` / `submit` / `callback`、sitemap との突き合わせ                                                                       | fixture の入力エラー画面と完了画面を書き出せる |
-| 4. CLI                          | 6 の変更                                                                                                                                  | `init` → `generate` → `publish` が通る         |
+| 4. CLI（完了）                  | 6 の変更                                                                                                                                  | `init` → `generate` → `publish` が通る         |
 | 5. 仕上げ                       | ドキュメント、Packagist への登録とタグ付け、npm のリリース                                                                                | 実際の Laravel プロジェクトで公開できる        |
 | 任意                            | `follow_links`、Blade コンポーネント                                                                                                      | —                                              |
 
@@ -603,3 +604,48 @@ Laravel の素のアプリにデモ用のルートとビューを入れ、アプ
 
 - `VerifyCsrfToken` は、`testing` 環境で単体テストを実行している間は検証をしない。そのため、submit のテストでは環境を `local` に変えて、トークンが本当に通ることを確かめている。
 - 利用者が `APP_ENV=testing` で書き出すと、CSRF の検証が行われないまま submit が通る。害はないが、本番と同じ動きを確かめたい場合は `local` で実行する。
+
+## 16. フェーズ 4 の結果（2026-12-05）
+
+**実装したこと**（6 のとおり）
+
+- `Engine` に `'laravel'` を追加し、`LaravelConfigDetector` を作った。既定値は 6 の表のとおり。
+- `init` の選択肢に Laravel を追加した。
+  - プロジェクトで検出したフレームワーク（Laravel または Nuxt）を、最初から選んでおくようにした。
+  - Laravel を選んだのに Laravel のアプリでなければ、中止する。
+  - 終わったときに次の手順を表示する。`composer.json` に `mockkit/laravel` がなければ `composer require --dev mockkit/laravel` も表示する。
+- 追加の変更：`publish` が、出力先の直下にある `.mockkit-export`（`mockkit:export` が出力先を見分けるための目印）をアップロードしないようにした。リポジトリ間の取り決めに加える（4.2 を参照）。
+- テスト：
+  - 検出器の単体テスト
+  - `init` のテスト。Laravel の骨格のファイルだけを置いた fixture を使い、プロンプトはモックにした（実際のプロンプトは TTY が必要なため）
+  - `publish` が目印のファイルを送らないことのテスト
+- CLI のテストは 31 件すべて通過。
+- changeset（`@mockkit/cli` の minor）と README を追加した。
+
+**通しの確認**
+
+実際の Laravel 13 アプリで、ビルドした CLI を使って確かめた。
+
+- `mockkit generate`
+  - `public/mockkit-manifest.json` を書いてから `php artisan mockkit:export` を実行した。
+  - 12 ページと、マニフェストを含む `public/` のファイルが `.mockkit/dist` に出力された。
+- `mockkit publish`
+  - 手元に立てた偽の API サーバーに対して実行した。
+  - 19 ファイルがアップロードされ、目印のファイルは含まれなかった。
+
+**分かった問題：`mockkit dev` で Laravel のリンクが Viewer の外を指す**
+
+Viewer の開発用プロキシは、上流に送るリクエストの `Host` を上流のもの（`localhost:8000`）に書き換える。Laravel は `url()`、`route()`、`asset()`、`redirect()` の絶対 URL をリクエストの `Host` から作る。そのため、Viewer の中で表示したページのリンクやリダイレクト先が、すべて `http://localhost:8000/...` になる。`curl` で再現を確かめた。
+
+その結果、リンクをたどると Viewer の外（Laravel を直接）に出てしまい、サイトマップとの照合や開発メモの表示が効かなくなる。`X-Forwarded-Host` は、TrustProxies を設定しない限り Laravel が使わない。
+
+書き出した静的サイト（`publish` した後）では、`mockkit:export` が URL をルート相対にするので、この問題は起きない。影響があるのは開発時だけ。
+
+対応の案（未着手・要決定）：
+
+- **A（おすすめ）**：Viewer のプロキシが、上流へのリクエストに Viewer 自身の origin を独自のヘッダー（例：`X-MockKit-Origin`）で付ける。`mockkit/laravel` は、`local` 環境でそのヘッダーがあるときだけ、`URL::forceRootUrl()` でその origin を使うミドルウェアを登録する。
+  - 書き出しと同じ仕組みなので、リンク・リダイレクト・アセット・JSON の中の URL がすべて Viewer を指す。
+  - Viewer とパッケージの両方の変更が要る。
+- **B**：Viewer のプロキシが、HTML のレスポンスと `Location` ヘッダーの中の上流の origin を取り除く。
+  - Viewer だけで済む。
+  - JavaScript が組み立てる URL などは直らない。レスポンスの本文を書き換えるので、ほかのエンジンへの影響も確かめる必要がある。

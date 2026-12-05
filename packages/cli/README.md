@@ -51,7 +51,7 @@ mockkit
 
 ## Quick start
 
-1. Initialize MockKit in your existing project (such as one built with Nuxt, 11ty, or another static site generator):
+1. Initialize MockKit in your existing project (such as one built with Nuxt, 11ty, Laravel, or another static site generator):
 
 ```bash
 cd /path/to/project
@@ -91,7 +91,7 @@ mockkit init [projectDir]
 `init` asks for:
 
 - Project name
-- Static site generator (currently you can choose either `manual` or `nuxt`)
+- Static site generator (`manual`, `nuxt` or `laravel`; the framework detected in the project is preselected)
 - Destination directory (`build.distDir`)
 - Public directory (`build.publicDir`)
 - Development server port (`build.devPort`)
@@ -110,6 +110,28 @@ When `nuxt` is selected, the CLI detects defaults from one of:
 - `nuxt.config.cjs`
 
 If none is found, `init` aborts.
+
+#### Laravel
+
+Laravel applications are exported with the [`mockkit/laravel`](https://github.com/gengosha/mockkit-laravel) Composer package, which adds `php artisan mockkit:export`. When `laravel` is selected, the CLI checks for an `artisan` file and `laravel/framework` in `composer.json` (otherwise `init` aborts) and suggests these defaults:
+
+| Setting                 | Default                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `build.distDir`         | `.mockkit/dist`                                                                                |
+| `build.publicDir`       | `public`                                                                                       |
+| `build.devPort`         | `8000`                                                                                         |
+| `build.devCommand`      | `composer run dev` if `composer.json` has a `dev` script, else `php artisan serve --port=8000` |
+| `build.generateCommand` | `php artisan mockkit:export`                                                                   |
+
+Then install the package and list the pages to export in the `sitemap` of `mockkit.json`:
+
+```bash
+composer require --dev mockkit/laravel
+php artisan mockkit:install
+npm run build              # if the app uses Vite or Laravel Mix
+mockkit generate
+mockkit publish
+```
 
 ### `configure`
 
